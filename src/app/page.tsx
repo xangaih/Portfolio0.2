@@ -7,12 +7,14 @@ import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import AskAgent from "@/components/AskAgent";
+import CursorField from "@/components/CursorField";
 import { MotionProvider } from "@/components/ui";
 
 export default function Home() {
   return (
     <MotionProvider>
       <main className="min-h-screen">
+        <CursorField />
         <Navbar />
         <Hero />
         <About />

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Minus, Plus, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ExternalLink, Plus, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { Reveal, SectionHeader, card, chip, container } from "@/components/ui";
 
@@ -74,103 +75,105 @@ const projects = [
   },
 ];
 
-type Project = (typeof projects)[number];
-
-const linkButton =
-  "inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-fg transition-colors duration-200 hover:border-accent hover:text-accent";
-
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const [expanded, setExpanded] = useState(false);
-  const Icon = project.icon;
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  return (
-    <Reveal
-      delay={0.08 * (index % 2)}
-      className={`${card} group flex flex-col p-7 transition-colors duration-300 hover:border-accent/50 sm:p-10`}
-    >
-      <article className="flex flex-1 flex-col">
-        <div className="mb-10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-2xl border border-line bg-card-2 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-ink">
-              <Icon size={19} />
-            </div>
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted">{project.tag}</span>
-          </div>
-          <span className="font-mono text-xs text-dim">
-            {pad(index + 1)} / {pad(projects.length)}
-          </span>
-        </div>
-
-        <h3 className="mb-5 text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-4xl">
-          <span className="block text-fg">{project.title}.</span>
-          <span className="block text-muted">{project.subtitle}</span>
-        </h3>
-
-        <p
-          id={`project-${index}-description`}
-          className={`text-base leading-relaxed text-muted ${expanded ? "" : "line-clamp-4"}`}
-        >
-          {project.description}
-        </p>
-        <button
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls={`project-${index}-description`}
-          className="mt-3 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-fg transition-colors hover:text-accent"
-        >
-          {expanded ? <Minus size={14} /> : <Plus size={14} />}
-          {expanded ? "Show less" : "Read more"}
-        </button>
-
-        <div className="mt-8 flex flex-wrap gap-2">
-          {project.tech.map((t) => (
-            <span key={t} className={chip}>
-              {t}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-8">
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${project.title} GitHub`}
-            className={linkButton}
-          >
-            <GithubIcon size={16} />
-            GitHub
-          </a>
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} Live Demo`}
-              className={linkButton}
-            >
-              <ExternalLink size={16} />
-              Live Demo
-            </a>
-          )}
-        </div>
-      </article>
-    </Reveal>
-  );
-}
+const iconLink =
+  "grid size-9 place-items-center rounded-full border border-line-strong text-fg transition-colors duration-200 hover:border-fg hover:bg-fg hover:text-ink";
 
 export default function Projects() {
+  const [open, setOpen] = useState<string | null>(null);
+
   return (
     <section id="projects" className="py-16 sm:py-24">
       <div className={container}>
-        <SectionHeader index="03" title="Projects" meta={`${projects.length} projects`} />
+        <SectionHeader index="03" title="Projects" />
 
-        <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.title} project={project} index={i} />
-          ))}
-        </div>
+        <Reveal className={`${card} overflow-hidden`}>
+          {projects.map((project, i) => {
+            const isOpen = open === project.title;
+            const Icon = project.icon;
+            return (
+              <article key={project.title} className="group border-b border-line last:border-b-0">
+                <div className="flex items-center gap-3 pr-6 transition-colors duration-300 hover:bg-card-2 sm:pr-10">
+                  <button
+                    onClick={() => setOpen(isOpen ? null : project.title)}
+                    aria-expanded={isOpen}
+                    aria-controls={`project-${i}`}
+                    className="flex min-w-0 flex-1 items-center gap-4 py-6 pl-6 text-left sm:gap-8 sm:py-8 sm:pl-10"
+                  >
+                    <span className="hidden w-8 font-mono text-xs text-dim sm:block">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 transition-transform duration-300 ease-out group-hover:translate-x-2">
+                      <h3 className="text-xl font-semibold tracking-[-0.03em] text-fg sm:text-3xl">
+                        {project.title}
+                      </h3>
+                      <span className="mt-1 block text-sm text-muted sm:text-base">{project.subtitle}</span>
+                    </span>
+                    <span className="hidden items-center gap-2 whitespace-nowrap text-sm text-muted lg:flex">
+                      <Icon size={15} className="text-accent" />
+                      {project.tag}
+                    </span>
+                    <span
+                      className={`grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-fg transition-transform duration-300 ${
+                        isOpen ? "rotate-45" : ""
+                      }`}
+                    >
+                      <Plus size={16} />
+                    </span>
+                  </button>
+
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.title} GitHub`}
+                    className={iconLink}
+                  >
+                    <GithubIcon size={16} />
+                  </a>
+                  {project.live && (
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title} Live Demo`}
+                      className={iconLink}
+                    >
+                      <ExternalLink size={16} />
+                    </a>
+                  )}
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`project-${i}`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-8 pt-2 sm:px-10 sm:pb-10 sm:pl-[6.5rem]">
+                        <p className="mb-4 flex items-center gap-2 text-sm text-muted lg:hidden">
+                          <Icon size={15} className="text-accent" />
+                          {project.tag}
+                        </p>
+                        <p className="max-w-3xl text-base leading-relaxed text-muted">{project.description}</p>
+                        <div className="mt-6 flex flex-wrap gap-2">
+                          {project.tech.map((t) => (
+                            <span key={t} className={chip}>
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </article>
+            );
+          })}
+        </Reveal>
       </div>
     </section>
   );

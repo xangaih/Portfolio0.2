@@ -2,28 +2,21 @@
 
 /* Design tokens. Change --color-accent to re-skin the whole site. */
 @theme {
-  --color-ink: #0b0b0c;
-  --color-card: #151516;
-  --color-card-2: #1d1d1f;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-fg: #f4f4f1;
-  --color-muted: #a1a19c;
-  --color-dim: #85857f;
-  --color-accent: #c8f651;
-  --color-accent-ink: #0b0b0c;
+  --color-ink: #eceae4; /* page background */
+  --color-card: #f7f6f2;
+  --color-card-2: #eeece6;
+  --color-line: rgb(20 20 19 / 0.1);
+  --color-line-strong: rgb(20 20 19 / 0.22);
+  --color-fg: #161615; /* text */
+  --color-muted: #5d5c57;
+  --color-dim: #74736d;
+  --color-accent: #f04e1f;
+  --color-accent-ink: #161615; /* text on accent */
 
-  --animate-marquee: marquee 45s linear infinite;
-
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-app-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -44,17 +37,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Dot grid behind everything */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
-}
-
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -63,7 +45,7 @@ body::before {
   background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2a2d;
+  background: #c9c7bf;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -82,19 +64,10 @@ body::before {
   }
 }
 
-/* Marquee: fade the edges, pause on hover */
-.marquee-mask {
-  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-mask:hover .animate-marquee {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee,
   .animate-pulse {
     animation: none;
   }

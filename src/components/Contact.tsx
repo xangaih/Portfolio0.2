@@ -36,18 +36,18 @@ export default function Contact() {
 
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-12">
           {/* Headline card */}
-          <Reveal className="flex min-h-[420px] flex-col justify-between rounded-[28px] bg-accent p-7 text-accent-ink sm:rounded-[36px] sm:p-10 lg:col-span-7 lg:p-12">
-            <h3 className="text-5xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-7xl">
+          <Reveal className="flex min-h-[420px] flex-col justify-between rounded-[28px] bg-fg p-7 text-ink sm:rounded-[36px] sm:p-10 lg:col-span-7 lg:p-12">
+            <h3 className="text-5xl font-semibold leading-[0.95] tracking-[-0.045em] sm:text-7xl">
               Let&apos;s build something
               <br />
               great together.
             </h3>
             <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <p className="max-w-sm text-base font-medium leading-relaxed text-accent-ink/75 sm:text-lg">
+              <p className="max-w-sm text-base font-medium leading-relaxed text-ink/70 sm:text-lg">
                 I&apos;m always open to new opportunities and interesting conversations. If you&apos;re hiring,
                 let&apos;s talk.
               </p>
-              <PillLink href="mailto:khangaienkhbat2026@depauw.edu" variant="dark" className="shrink-0 self-start">
+              <PillLink href="mailto:khangaienkhbat2026@depauw.edu" variant="accent">
                 <span className="flex items-center gap-2">
                   <Mail size={16} />
                   Send Me an Email
@@ -66,9 +66,9 @@ export default function Contact() {
                     href={c.href}
                     target={c.href.startsWith("mailto") ? undefined : "_blank"}
                     rel="noopener noreferrer"
-                    className={`${card} group flex flex-1 items-center gap-5 p-6 transition-colors duration-300 hover:border-accent/50 sm:p-8`}
+                    className={`${card} group flex flex-1 items-center gap-5 p-6 transition-colors duration-300 hover:border-fg sm:p-8`}
                   >
-                    <div className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-card-2 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-ink">
+                    <div className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-card-2 text-fg transition-colors duration-300 group-hover:bg-fg group-hover:text-ink">
                       <Icon size={20} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -78,7 +78,7 @@ export default function Contact() {
                     </div>
                     <ArrowUpRight
                       size={20}
-                      className="shrink-0 text-dim transition-all duration-300 group-hover:rotate-45 group-hover:text-accent"
+                      className="shrink-0 text-dim transition-all duration-300 group-hover:rotate-45 group-hover:text-fg"
                     />
                   </a>
                 </Reveal>

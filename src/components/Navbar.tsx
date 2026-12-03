@@ -48,7 +48,7 @@ export default function Navbar() {
 
           <a
             href="mailto:khangaienkhbat2026@depauw.edu"
-            className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink transition hover:brightness-110"
+            className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full bg-fg px-4 text-sm font-semibold text-ink transition-opacity hover:opacity-85"
           >
             <Mail size={15} />
             Hire Me

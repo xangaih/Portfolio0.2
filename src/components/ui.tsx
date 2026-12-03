@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { motion, MotionConfig } from "framer-motion";
+import { useRef, type PointerEvent, type ReactNode } from "react";
+import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
 export const container = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10";
@@ -36,27 +36,55 @@ export function Reveal({
   );
 }
 
-export function SectionHeader({
-  index,
-  title,
-  meta,
+/** Pulls its child a little toward the cursor while hovered. */
+export function Magnetic({
+  children,
+  strength = 0.3,
+  className = "inline-block",
 }: {
-  index: string;
-  title: string;
-  meta?: string;
+  children: ReactNode;
+  strength?: number;
+  className?: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse" || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
+  };
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
   return (
-    <Reveal className="mb-8 flex items-end justify-between gap-6 sm:mb-10">
-      <div>
-        <div className="mb-4 flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em] text-muted">
-          <span className="size-2 rounded-full bg-accent" />
-          {index}
-        </div>
-        <h2 className="text-4xl font-semibold leading-none tracking-[-0.045em] text-fg sm:text-6xl">
-          {title}
-        </h2>
+    <motion.div
+      ref={ref}
+      style={{ x: sx, y: sy }}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function SectionHeader({ index, title }: { index: string; title: string }) {
+  return (
+    <Reveal className="mb-8 sm:mb-10">
+      <div className="mb-4 flex items-center gap-2.5 font-mono text-xs text-muted">
+        <span className="size-2 rounded-full bg-accent" />
+        {index}
       </div>
-      {meta && <p className="pb-1 font-mono text-xs text-dim sm:text-sm">{meta}</p>}
+      <h2 className="text-4xl font-semibold leading-none tracking-[-0.04em] text-fg sm:text-6xl">{title}</h2>
     </Reveal>
   );
 }
@@ -66,37 +94,37 @@ export function PillLink({
   children,
   variant = "ghost",
   external = false,
-  className = "",
 }: {
   href: string;
   children: ReactNode;
-  variant?: "accent" | "ghost" | "dark";
+  variant?: "solid" | "ghost" | "accent";
   external?: boolean;
-  className?: string;
 }) {
   const styles = {
-    accent: "bg-accent text-accent-ink hover:brightness-110",
-    ghost: "border border-line-strong text-fg hover:border-fg/50",
-    dark: "bg-ink text-fg hover:bg-card-2",
+    solid: "bg-fg text-ink",
+    ghost: "border border-line-strong bg-card text-fg hover:border-fg",
+    accent: "bg-accent text-accent-ink",
   }[variant];
   const chipStyles = {
-    accent: "bg-accent-ink text-accent",
+    solid: "bg-accent text-accent-ink",
     ghost: "bg-fg text-ink",
-    dark: "bg-accent text-accent-ink",
+    accent: "bg-accent-ink text-accent",
   }[variant];
 
   return (
-    <a
-      href={href}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`group inline-flex items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-semibold transition-all duration-200 ${styles} ${className}`}
-    >
-      {children}
-      <span
-        className={`grid size-9 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45 ${chipStyles}`}
+    <Magnetic>
+      <a
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className={`group inline-flex items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-semibold transition-colors duration-200 ${styles}`}
       >
-        <ArrowUpRight size={16} />
-      </span>
-    </a>
+        {children}
+        <span
+          className={`grid size-9 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45 ${chipStyles}`}
+        >
+          <ArrowUpRight size={16} />
+        </span>
+      </a>
+    </Magnetic>
   );
 }

@@ -56,9 +56,6 @@ function RisingWord({ word, delay, className = "" }: { word: string; delay: numb
 export default function Hero() {
   return (
     <section id="hero" className="relative flex min-h-svh flex-col overflow-hidden pb-24 pt-28">
-      {/* Soft accent glow */}
-      <div className="pointer-events-none absolute -right-40 -top-40 size-[640px] rounded-full bg-accent/10 blur-[160px]" />
-
       <div className={`${container} relative flex flex-1 flex-col`}>
         {/* Meta row */}
         <motion.div
@@ -87,7 +84,7 @@ export default function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
+                className="grid size-10 place-items-center rounded-full border border-line bg-card text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
               >
                 <Icon size={17} />
               </a>
@@ -100,7 +97,7 @@ export default function Hero() {
         {/* Name */}
         <h1
           aria-label="Khangai Enkhbat"
-          className="mt-16 text-[clamp(3.6rem,15.5vw,15rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-fg"
+          className="mt-16 text-[clamp(3.6rem,15.5vw,15rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-fg"
         >
           <span aria-hidden="true">
             <RisingWord word="Khangai" delay={0.25} />
@@ -134,7 +131,7 @@ export default function Hero() {
 
           <div className="flex flex-col gap-5 lg:col-span-5 lg:items-end">
             <div className="flex flex-wrap items-center gap-3">
-              <PillLink href="#projects" variant="accent">
+              <PillLink href="#projects" variant="solid">
                 View Projects
               </PillLink>
               <PillLink href="#contact">Get In Touch</PillLink>

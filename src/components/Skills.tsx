@@ -1,6 +1,6 @@
 "use client";
 
-import { Reveal, SectionHeader, card, chip, container } from "@/components/ui";
+import { Reveal, SectionHeader, card, container } from "@/components/ui";
 
 const skillCategories = [
   {
@@ -29,52 +29,35 @@ const skillCategories = [
   },
 ];
 
-const allSkills = skillCategories.flatMap((cat) => cat.skills);
-
 export default function Skills() {
   return (
     <section id="skills" className="py-16 sm:py-24">
       <div className={container}>
-        <SectionHeader index="04" title="Skills" meta={`${allSkills.length} tools`} />
+        <SectionHeader index="04" title="Skills" />
 
-        {/* Marquee of everything; the full list is in the cards below */}
-        <Reveal className={`${card} mb-3 overflow-hidden py-6 sm:mb-4 sm:py-8`}>
-          <div className="marquee-mask overflow-hidden" aria-hidden="true">
-            <div className="flex w-max animate-marquee">
-              {[...allSkills, ...allSkills].map((skill, i) => (
-                <span key={i} className={`${chip} mr-2 !px-5 !py-2.5 !text-base`}>
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
+        <Reveal className={`${card} overflow-hidden`}>
+          <dl>
+            {skillCategories.map((cat) => (
+              <div
+                key={cat.label}
+                className="grid gap-3 border-b border-line px-6 py-6 last:border-b-0 sm:px-10 sm:py-7 md:grid-cols-12 md:gap-8"
+              >
+                <dt className="text-sm text-muted md:col-span-3 md:pt-1">{cat.label}</dt>
+                <dd className="flex flex-wrap gap-x-6 gap-y-2 md:col-span-9">
+                  {cat.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      data-cursor
+                      className="cursor-default text-lg font-medium tracking-[-0.02em] text-fg transition-colors duration-200 hover:text-accent sm:text-xl"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Reveal>
-
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-          {skillCategories.map((cat, i) => (
-            <Reveal
-              key={cat.label}
-              delay={0.06 * (i % 3)}
-              className={`${card} p-7 transition-colors duration-300 hover:border-accent/50 sm:p-9`}
-            >
-              <div className="mb-8 flex items-center justify-between">
-                <span className="font-mono text-xs text-dim">0{i + 1}</span>
-                <span className="font-mono text-xs text-dim">{cat.skills.length}</span>
-              </div>
-              <h3 className="mb-6 text-2xl font-semibold tracking-[-0.035em] text-fg">{cat.label}.</h3>
-              <div className="flex flex-wrap gap-2">
-                {cat.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className={`${chip} cursor-default transition-colors duration-200 hover:border-accent hover:text-accent`}
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </div>
     </section>
   );

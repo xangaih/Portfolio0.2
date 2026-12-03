@@ -65,7 +65,7 @@ export default function AskAgent() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1, duration: 0.4 }}
         aria-label={open ? "Close chat" : "Ask about Khangai"}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3.5 rounded-full bg-accent text-accent-ink font-semibold text-sm shadow-xl shadow-black/40 hover:brightness-110 transition-all duration-200"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3.5 rounded-full bg-fg text-ink font-semibold text-sm shadow-lg shadow-black/15 hover:opacity-90 transition-opacity duration-200"
       >
         {open ? <X size={18} /> : <Sparkles size={18} />}
         <span className="hidden sm:inline">{open ? "Close" : "Ask about me"}</span>
@@ -78,7 +78,7 @@ export default function AskAgent() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] max-w-sm h-[70vh] max-h-[560px] flex flex-col rounded-[28px] border border-line-strong bg-card shadow-2xl shadow-black/60 overflow-hidden"
+            className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] max-w-sm h-[70vh] max-h-[560px] flex flex-col rounded-[28px] border border-line-strong bg-card shadow-2xl shadow-black/15 overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center gap-3 px-5 py-4 border-b border-line bg-card-2">
@@ -98,7 +98,7 @@ export default function AskAgent() {
                   key={i}
                   className={`max-w-[85%] text-sm leading-relaxed rounded-2xl px-4 py-2.5 ${
                     m.role === "user"
-                      ? "self-end bg-accent text-accent-ink font-medium rounded-br-sm"
+                      ? "self-end bg-fg text-ink font-medium rounded-br-sm"
                       : "self-start bg-card-2 border border-line text-fg/90 rounded-bl-sm"
                   }`}
                 >
@@ -112,7 +112,7 @@ export default function AskAgent() {
                 </div>
               )}
               {error && (
-                <div className="self-start max-w-[85%] text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
+                <div className="self-start max-w-[85%] text-xs text-red-800 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
                   {error}
                 </div>
               )}
@@ -153,7 +153,7 @@ export default function AskAgent() {
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send"
-                className="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-accent text-accent-ink hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100 transition-colors"
+                className="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-fg text-ink hover:opacity-90 disabled:opacity-40 transition-colors"
               >
                 <Send size={16} />
               </button>
