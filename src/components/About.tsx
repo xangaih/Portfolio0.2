@@ -1,100 +1,46 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Reveal, container, label } from "@/components/ui";
+import { Reveal, SectionHeader, container, label } from "@/components/ui";
 
-const experiences = [
-  {
-    company: "The Bot Company",
-    role: "Research & Development Specialist",
-    period: "Sep 2026 — Present",
-    note: "Building bots",
-  },
-  {
-    company: "Hotbox",
-    role: "Junior Software Engineer",
-    period: "Jul 2026 — Oct 2026",
-    note: "RAG pipelines and backend infrastructure",
-  },
-  {
-    company: "Rayca Precision",
-    role: "Software Engineer Intern",
-    period: "Nov 2024 — Feb 2025",
-    note: "Cut manual workflows by 35% · Improved system reliability by 30%",
-  },
-  {
-    company: "TechPoint",
-    role: "Xplore Program · Software Engineer",
-    period: "Jun 2024 — Jul 2024",
-    note: "Boosted engagement 40% · Cut release cycles by 25%",
-  },
-  {
-    company: "Digital Consulting LLC",
-    role: "Software Engineer Intern",
-    period: "Nov 2021 — Jan 2022",
-    note: "Improved throughput by 28% · Reduced system overhead by 22%",
-  },
-];
-
-function Block({ title, children }: { title: string; children: ReactNode }) {
+function Note({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Reveal className="grid gap-4 py-10 sm:py-14 md:grid-cols-12 md:gap-8">
-      <h3 className={`${label} md:col-span-3`}>{title}</h3>
-      <div className="md:col-span-9">{children}</div>
-    </Reveal>
+    <div className="grid grid-cols-4 gap-x-4 border-t border-line py-5">
+      <h3 className={`${label} text-muted`}>{title}</h3>
+      <p className="col-span-3 max-w-xl text-base leading-snug text-fg sm:text-lg">{children}</p>
+    </div>
   );
 }
 
 export default function About() {
   return (
-    <section id="about" className="py-10 sm:py-16">
-      <div className={container}>
-        <Block title="About">
-          <p className="max-w-4xl text-2xl font-medium leading-[1.2] tracking-[-0.025em] text-fg sm:text-[2.5rem]">
-            I&apos;m a Computer Science &amp; Data Science graduate of DePauw University (May 2026).{" "}
-            <span className="text-muted">
-              I care deeply about writing software that solves real problems — the kind that ships fast, holds
-              up in production, and scales.
-            </span>
-          </p>
-        </Block>
+    <section id="about" className={`${container} py-24 sm:py-36`}>
+      <SectionHeader index="02" title="About" />
 
-        <Block title="Experience">
-          <ul>
-            {experiences.map((exp) => (
-              <li
-                key={exp.company}
-                className="group grid gap-1 border-t border-line py-5 first:border-t-0 first:pt-0 sm:grid-cols-9 sm:gap-8"
-              >
-                <p className="text-lg font-semibold tracking-[-0.02em] text-fg transition-transform duration-300 ease-out group-hover:translate-x-2 sm:col-span-3 sm:text-xl">
-                  {exp.company}
-                </p>
-                <div className="sm:col-span-4">
-                  <p className="text-base text-fg">{exp.role}</p>
-                  <p className="mt-0.5 text-sm text-muted">{exp.note}</p>
-                </div>
-                <p className="text-sm text-muted sm:col-span-2 sm:text-right">{exp.period}</p>
-              </li>
-            ))}
-          </ul>
-        </Block>
+      <Reveal>
+        <p className="max-w-[22ch] text-[clamp(1.75rem,4.6vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-fg sm:max-w-[26ch]">
+          I build AI systems, and I like being close to the people who use them.
+        </p>
+      </Reveal>
 
-        <Block title="Tools">
-          <p className="max-w-3xl text-lg leading-relaxed text-fg sm:text-xl">
-            Python, TypeScript, LangChain, LangGraph, FAISS, FastAPI, React, React Native, PostgreSQL, AWS and
-            Docker.
-          </p>
-        </Block>
-
-        <Block title="Education">
-          <p className="max-w-3xl text-lg leading-relaxed text-fg sm:text-xl">
-            DePauw University, Computer Science &amp; Data Science, 2026.{" "}
-            <span className="text-muted">
-              Dean&apos;s List, 3× honoree. Salesforce Platform Developer I in progress.
-            </span>
-          </p>
-        </Block>
-      </div>
+      <Reveal className="mt-16 sm:mt-24 lg:ml-[25%]">
+        <Note title="At work">
+          At Hotbox I worked forward-deployed with customers, staying on their problem until a prospect became
+          a customer. I take the work seriously: it should ship fast, hold up in production, and scale.
+        </Note>
+        <Note title="Outside work">
+          I run marathons and I&apos;m training for an Ironman. I treat both the same way: show up every day,
+          measure honestly, finish.
+        </Note>
+        <Note title="Tools">
+          Python, TypeScript, LangChain, LangGraph, FAISS, FastAPI, React, React Native, PostgreSQL, AWS and
+          Docker.
+        </Note>
+        <Note title="Education">
+          DePauw University, Computer Science &amp; Data Science, 2026. Dean&apos;s List, 3× honoree.
+          Salesforce Platform Developer I in progress.
+        </Note>
+      </Reveal>
     </section>
   );
 }

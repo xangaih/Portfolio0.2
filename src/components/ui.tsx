@@ -3,10 +3,11 @@
 import type { ReactNode } from "react";
 import { motion, MotionConfig } from "framer-motion";
 
-export const container = "mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12";
-export const label = "text-sm text-muted";
-export const textLink =
-  "underline decoration-line-strong underline-offset-4 transition-colors duration-200 hover:text-accent hover:decoration-accent";
+export const container = "w-full px-4 sm:px-6";
+/** Tiny uppercase text used for all supporting copy. */
+export const label = "text-[11px] font-semibold uppercase leading-[1.25] tracking-[0.01em]";
+export const display = "font-extrabold uppercase leading-[0.86] tracking-[-0.035em]";
+export const textLink = "transition-colors duration-200 hover:text-accent";
 
 /** Honors the visitor's reduced-motion setting for every animation below it. */
 export function MotionProvider({ children }: { children: ReactNode }) {
@@ -32,5 +33,15 @@ export function Reveal({
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Section opener: index on the left, title beside it. */
+export function SectionHeader({ index, title }: { index: string; title: string }) {
+  return (
+    <div className={`${label} mb-10 grid grid-cols-4 gap-x-4 text-fg sm:mb-16`}>
+      <span className="text-muted">/{index}</span>
+      <h2>{title}</h2>
+    </div>
   );
 }

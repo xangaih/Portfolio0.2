@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const appSans = Instrument_Sans({
+const appSans = Archivo({
   variable: "--font-app-sans",
   subsets: ["latin"],
 });

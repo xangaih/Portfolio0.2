@@ -1,18 +1,17 @@
 @import "tailwindcss";
 
-/* Design tokens. Change --color-accent to re-skin the whole site. */
+/* Design tokens. The background colours live in components/Background.tsx. */
 @theme {
-  --color-ink: #eceae4; /* page background */
-  --color-card: #f7f6f2;
-  --color-card-2: #eeece6;
-  --color-line: rgb(20 20 19 / 0.1);
-  --color-line-strong: rgb(20 20 19 / 0.22);
-  --color-fg: #161615; /* text */
-  --color-muted: #5d5c57;
-  --color-dim: #74736d;
-  --color-accent: #2f6b4f;
-  --color-accent-ink: #f7f6f2; /* text on accent */
-
+  --color-ink: #0b0a09; /* page background */
+  --color-card: #161412;
+  --color-card-2: #201d1a;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.22);
+  --color-fg: #f1ede6; /* text */
+  --color-muted: #a8a096;
+  --color-dim: #8a8279;
+  --color-accent: #e3a35f;
+  --color-accent-ink: #0b0a09; /* text on accent */
 }
 
 @theme inline {
@@ -26,18 +25,15 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
   background: var(--color-ink);
 }
 
 body {
   color: var(--color-fg);
   font-family: var(--font-sans);
-  letter-spacing: -0.011em;
   overflow-x: hidden;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -45,7 +41,7 @@ body {
   background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #c9c7bf;
+  background: #3a342e;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -53,8 +49,8 @@ body {
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
+  background: var(--color-fg);
+  color: var(--color-ink);
 }
 
 @layer base {
@@ -64,11 +60,13 @@ body {
   }
 }
 
+/* Rough printed-ink edge for display type (filter defined in Hero.tsx) */
+.ink {
+  filter: url(#ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .animate-pulse {
-    animation: none;
   }
 }

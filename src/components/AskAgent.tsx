@@ -112,7 +112,7 @@ export default function AskAgent() {
                 </div>
               )}
               {error && (
-                <div className="self-start max-w-[85%] text-xs text-red-800 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
+                <div className="self-start max-w-[85%] text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
                   {error}
                 </div>
               )}

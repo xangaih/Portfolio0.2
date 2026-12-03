@@ -1,5 +1,5 @@
 export const CONTACT = {
-  email: "khangaienkhbat2026@depauw.edu",
+  email: "khangaienkhbat912@gmail.com",
   github: "https://github.com/xangaih",
   linkedin: "https://www.linkedin.com/in/khangai-enkhbat-mongol01/",
 };
@@ -19,11 +19,14 @@ Computer Science & Data Science, DePauw University, graduated May 2026. Pursuing
 ## Location
 Based in San Francisco, CA.
 
+## Personal
+Runs marathons and is training for an Ironman.
+
 ## Current role
 Research and Development Specialist at The Bot Company (Sep 2026 — Present), building bots.
 
 ## Past experience
-- Junior Software Engineer, Hotbox (Jul 2026 — Oct 2026). Worked across RAG pipelines, Python, FastAPI, PostgreSQL, FAISS, LangGraph, and Supabase, Pydantic, Node.js, the Slack API, AWS (EC2, S3, SQS, ECS), Docker, Kubernetes, Terraform, Redis, CI/CD with GitHub Actions and pytest, and Datadog.
+- Junior Software Engineer, Hotbox (Jul 2026 — Oct 2026). Worked forward-deployed with customers, helping turn prospects into customers. Worked across RAG pipelines, Python, FastAPI, PostgreSQL, FAISS, LangGraph, and Supabase, Pydantic, Node.js, the Slack API, AWS (EC2, S3, SQS, ECS), Docker, Kubernetes, Terraform, Redis, CI/CD with GitHub Actions and pytest, and Datadog.
 - Software Engineer Intern, Rayca Precision (Nov 2024 — Feb 2025), San Francisco, CA. Cut manual workflows by 35%, improved system reliability by 30%. Stack: Python, REST APIs, pytest, CI/CD, Unix/Linux.
 - Xplore Program Software Engineer, TechPoint (Jun 2024 — Jul 2024), Indianapolis, IN. Boosted engagement 40%, cut release cycles by 25%. Stack: JavaScript, Python, Git, CI/CD, Agile.
 - Software Engineer Intern, Digital Consulting LLC (Nov 2021 — Jan 2022), Remote. Improved throughput by 28%, reduced system overhead by 22%. Stack: Python, C++, SQL, PostgreSQL, MongoDB.

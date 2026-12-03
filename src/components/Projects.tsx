@@ -2,7 +2,7 @@
 
 import { useState, type PointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import { Reveal, container, label, textLink } from "@/components/ui";
+import { Reveal, SectionHeader, container, display, label, textLink } from "@/components/ui";
 
 type Project = {
   title: string;
@@ -104,76 +104,76 @@ export default function Projects() {
   const preview = hovered && hovered.title !== open ? hovered : null;
 
   return (
-    <section id="work" className="py-20 sm:py-32">
-      <div className={container}>
-        <Reveal>
-          <h2 className={`${label} mb-6 sm:mb-10`}>Work</h2>
-        </Reveal>
+    <section id="work" className={`${container} py-24 sm:py-36`}>
+      <SectionHeader index="04" title="Work" />
 
-        <Reveal>
-          <ul className="group/list" onPointerMove={track} onPointerLeave={() => setHovered(null)}>
-            {projects.map((project, i) => {
-              const isOpen = open === project.title;
-              return (
-                <li
-                  key={project.title}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(project)}
-                  className={`transition-opacity duration-300 hover:!opacity-100 ${
-                    isOpen ? "" : "group-hover/list:opacity-30"
-                  }`}
+      <Reveal>
+        <ul className="group/list" onPointerMove={track} onPointerLeave={() => setHovered(null)}>
+          {projects.map((project, i) => {
+            const isOpen = open === project.title;
+            return (
+              <li
+                key={project.title}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(project)}
+                className={`border-t border-line transition-opacity duration-300 last:border-b hover:!opacity-100 ${
+                  isOpen ? "" : "group-hover/list:opacity-30"
+                }`}
+              >
+                <button
+                  onClick={() => setOpen(isOpen ? null : project.title)}
+                  aria-expanded={isOpen}
+                  aria-controls={`project-${i}`}
+                  className="group block w-full py-5 text-left sm:py-6"
                 >
-                  <button
-                    onClick={() => setOpen(isOpen ? null : project.title)}
-                    aria-expanded={isOpen}
-                    aria-controls={`project-${i}`}
-                    className="group flex w-full items-baseline justify-between gap-8 py-2 text-left sm:py-3"
+                  <span className={`${label} mb-3 grid grid-cols-4 gap-x-4`}>
+                    <span className="col-span-3 text-fg sm:col-span-2">{project.subtitle}</span>
+                    <span className="hidden text-muted sm:block">{project.tag}</span>
+                    <span className="text-right text-muted">{isOpen ? "Close" : "Open"}</span>
+                  </span>
+                  <h3
+                    className={`${display} text-[clamp(2.1rem,8.2vw,8.5rem)] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3`}
                   >
-                    <h3 className="text-[clamp(2rem,6vw,5.5rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3">
-                      {project.title}
-                    </h3>
-                    <span className="hidden shrink-0 text-sm text-muted lg:block">{project.subtitle}</span>
-                  </button>
+                    {project.title}
+                  </h3>
+                </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={`project-${i}`}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className="max-w-2xl pb-10 pt-3">
-                          <p className="mb-3 text-sm text-muted">
-                            {project.subtitle} · {project.tag}
-                          </p>
-                          <p className="text-lg leading-relaxed text-fg">{project.description}</p>
-                          <p className="mt-4 text-sm leading-relaxed text-muted">{project.tech.join(" · ")}</p>
-                          <p className="mt-5 flex gap-6 text-sm font-medium text-fg">
-                            {project.links.map((link) => (
-                              <a
-                                key={link.label}
-                                href={link.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`${project.title} ${link.label}`}
-                                className={textLink}
-                              >
-                                {link.label}
-                              </a>
-                            ))}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
-      </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={`project-${i}`}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="max-w-2xl pb-10 lg:ml-[25%]">
+                        <p className={`${label} mb-3 text-muted sm:hidden`}>{project.tag}</p>
+                        <p className="text-lg leading-snug text-fg sm:text-xl">{project.description}</p>
+                        <p className={`${label} mt-5 text-muted`}>{project.tech.join(" · ")}</p>
+                        <p className={`${label} mt-5 flex gap-6 text-fg`}>
+                          {project.links.map((link) => (
+                            <a
+                              key={link.label}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${project.title} ${link.label}`}
+                              className={`${textLink} underline underline-offset-4`}
+                            >
+                              {link.label}
+                            </a>
+                          ))}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            );
+          })}
+        </ul>
+      </Reveal>
 
       <motion.div
         aria-hidden="true"
@@ -184,14 +184,14 @@ export default function Projects() {
           {preview && (
             <motion.div
               key={preview.title}
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 top-0 w-full origin-top-left rounded-2xl bg-fg p-5 text-ink shadow-xl shadow-black/15"
+              className="absolute left-0 top-0 w-full bg-fg/95 p-5 text-ink"
             >
-              <p className="mb-2 text-xs text-ink/60">{preview.tag}</p>
-              <p className="text-sm leading-relaxed">{preview.description}</p>
+              <p className={`${label} mb-2 text-ink/60`}>{preview.tag}</p>
+              <p className="text-sm leading-snug">{preview.description}</p>
             </motion.div>
           )}
         </AnimatePresence>

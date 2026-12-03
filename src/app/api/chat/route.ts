@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     console.error("ANTHROPIC_API_KEY is not set.");
-    return Response.json({ error: "The assistant is not configured yet. Please email khangaienkhbat2026@depauw.edu instead." }, { status: 503 });
+    return Response.json({ error: "The assistant is not configured yet. Please email khangaienkhbat912@gmail.com instead." }, { status: 503 });
   }
 
   const workspaceId = process.env.ANTHROPIC_WORKSPACE_ID;
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     }
     if (error instanceof Anthropic.AuthenticationError) {
       console.error("Anthropic authentication error:", error.message);
-      return Response.json({ error: "The assistant is misconfigured. Please email khangaienkhbat2026@depauw.edu instead." }, { status: 503 });
+      return Response.json({ error: "The assistant is misconfigured. Please email khangaienkhbat912@gmail.com instead." }, { status: 503 });
     }
     if (error instanceof Anthropic.APIError) {
       console.error("Anthropic API error:", error.status, error.message);
