@@ -14,7 +14,7 @@ const stats = [
 
 const facts = [
   { icon: GraduationCap, text: "DePauw University · CS / Data Science" },
-  { icon: MapPin, text: "Greencastle, IN" },
+  { icon: MapPin, text: "San Francisco, CA" },
   { icon: Award, text: "Salesforce Dev I (In Progress)" },
 ];
 
@@ -54,9 +54,9 @@ export default function About() {
                       thrive in fast-moving environments where ownership and craft matter equally.
                     </p>
                     <p>
-                      Currently a Junior Software Engineer at Hotbox, building RAG pipelines and backend
-                      infrastructure, and pursuing my Salesforce Platform Developer I certification alongside
-                      it.
+                      Now a Research &amp; Development Specialist in San Francisco, after building RAG
+                      pipelines and backend infrastructure as a Junior Software Engineer at Hotbox. Pursuing my
+                      Salesforce Platform Developer I certification alongside it.
                     </p>
                   </div>
                 </motion.div>

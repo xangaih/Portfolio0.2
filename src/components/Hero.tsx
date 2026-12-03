@@ -14,7 +14,7 @@ const socials = [
   { icon: Mail, href: "mailto:khangaienkhbat2026@depauw.edu", label: "Email" },
 ];
 
-/** Local time in Greencastle, IN. Rendered only on the client to avoid a hydration mismatch. */
+/** Local time in San Francisco. Rendered only on the client to avoid a hydration mismatch. */
 function LocalTime() {
   const [time, setTime] = useState<string | null>(null);
 
@@ -24,7 +24,7 @@ function LocalTime() {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-        timeZone: "America/Indiana/Indianapolis",
+        timeZone: "America/Los_Angeles",
       }).format(new Date());
     const tick = () => setTime(format());
     tick();
@@ -69,11 +69,11 @@ export default function Hero() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
-            Junior Software Engineer at Hotbox
+            Research &amp; Development Specialist
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={14} />
-            Greencastle, IN
+            San Francisco, CA
           </span>
           <LocalTime />
           <div className="flex items-center gap-2 sm:ml-auto">

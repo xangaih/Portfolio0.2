@@ -2,11 +2,22 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ExternalLink, Plus, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
+import { ExternalLink, Hand, Plus, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { Reveal, SectionHeader, card, chip, container } from "@/components/ui";
 
 const projects = [
+  {
+    icon: Hand,
+    title: "Fingerspell",
+    subtitle: "On-Device ASL Fingerspelling to Text",
+    description:
+      "Sign a word letter by letter in ASL at a small camera and it appears as text instantly — running entirely on an Alif Ensemble E8 microcontroller (Arm Cortex-M55 + Ethos-U85 NPU) with ExecuTorch, with no phone, cloud, or internet. Placed 2nd at the Arm + ExecuTorch Edge AI Challenge at SF State (October 2026). Each camera frame is cropped to a fixed hand box on the CPU, a 24-letter int8 MobileNetV2-0.5 runs on the NPU, and a CPU decoder turns stable letters into words: a letter commits only after holding confidence across consecutive frames, double letters need a release in between, and a pause inserts a space. The model is 0.9 MB, needs 321 KiB of SRAM, runs all 55 of its operators on the NPU at an estimated 2.3 ms per frame, and keeps 97.4% accuracy after int8 quantization on the held-out split. Built in one weekend by a team of three, where I worked on the Python tooling and the letter-to-word decoder.",
+    tech: ["Python", "PyTorch", "ExecuTorch", "MobileNetV2", "int8 Quantization", "Arm Cortex-M55", "Ethos-U85 NPU", "C/C++"],
+    github: "https://github.com/xangaih/Fingerspell",
+    live: null,
+    tag: "Edge AI · 2nd Place",
+  },
   {
     icon: Phone,
     title: "Concierge",

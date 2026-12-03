@@ -9,7 +9,7 @@ const experiences = [
   {
     company: "Hotbox",
     role: "Junior Software Engineer",
-    period: "Jul 2026 — Present",
+    period: "Jul 2026 — Oct 2026",
     location: null,
     highlight: null,
     tags: [
