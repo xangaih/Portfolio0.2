@@ -83,6 +83,8 @@ const projects: Project[] = [
 ];
 
 const PREVIEW_WIDTH = 340;
+// Top padding that puts an 11px label on the first baseline of the row title
+const nudge = "pt-[calc(var(--title)*0.86-10.5px)]";
 
 export default function Projects() {
   const [open, setOpen] = useState<string | null>(null);
@@ -125,19 +127,21 @@ export default function Projects() {
                   aria-controls={`project-${i}`}
                   className="group block w-full py-5 text-left sm:py-7"
                 >
-                  <span className="grid grid-cols-12 items-baseline gap-x-4">
-                    <span className={`${label} col-span-2 text-muted sm:col-span-1`}>
+                  {/* Labels are nudged down to sit on the title's first baseline. This avoids grid
+                      baseline alignment, which browsers resolve differently for wrapped titles. */}
+                  <span className="grid grid-cols-12 items-start gap-x-4 [--title:clamp(1.5rem,2.9vw,2.75rem)]">
+                    <span className={`${label} col-span-2 ${nudge} text-muted sm:col-span-1`}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="col-span-8 sm:col-span-5">
-                      <h3 className="inline-block text-[clamp(1.5rem,2.9vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3">
+                      <h3 className="text-[length:var(--title)] font-semibold leading-[1.05] tracking-[-0.03em] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3">
                         {project.title}
                       </h3>
                       <span className={`${label} mt-2 block text-muted sm:hidden`}>{project.subtitle}</span>
                     </span>
-                    <span className={`${label} hidden text-fg sm:col-span-3 sm:block`}>{project.subtitle}</span>
-                    <span className={`${label} hidden text-muted sm:col-span-2 sm:block`}>{project.tag}</span>
-                    <span className={`${label} col-span-2 text-right text-muted sm:col-span-1`}>
+                    <span className={`${label} ${nudge} hidden text-fg sm:col-span-3 sm:block`}>{project.subtitle}</span>
+                    <span className={`${label} ${nudge} hidden text-muted sm:col-span-2 sm:block`}>{project.tag}</span>
+                    <span className={`${label} col-span-2 ${nudge} text-right text-muted sm:col-span-1`}>
                       {isOpen ? "Close" : "Open"}
                     </span>
                   </span>
