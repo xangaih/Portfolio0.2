@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { container, display, label } from "@/components/ui";
-import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, trail } from "@/lib/trail";
+import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, tickTrail, trail } from "@/lib/trail";
 
 const WORDS = ["KHANGAI", "ENKHBAT"];
 
@@ -15,7 +15,6 @@ uniform sampler2D uMask;
 uniform vec2 uRes;
 uniform float uScale;
 uniform vec2 uOrigin;
-uniform vec3 uMouse;
 uniform float uIntro;
 ${NOISE_GLSL}
 ${TRAIL_GLSL}
@@ -35,9 +34,7 @@ void main() {
 
   // How strongly this spot is being swept away
   vec2 view = css + uOrigin;
-  float erode = trailAt(view, 66.0, 3.2) * 1.25;
-  vec2 dm = view - uMouse.xy;
-  erode = max(erode, uMouse.z * exp(-dot(dm, dm) / (95.0 * 95.0)));
+  float erode = trailAt(view, 72.0, 3.0) * 1.25;
   erode = max(erode, 1.0 - uIntro);
 
   vec2 cell = floor(css / 1.4);
@@ -76,7 +73,7 @@ export default function Hero() {
     const uRes = gl.getUniformLocation(program, "uRes");
     const uScale = gl.getUniformLocation(program, "uScale");
     const uOrigin = gl.getUniformLocation(program, "uOrigin");
-    const uMouse = gl.getUniformLocation(program, "uMouse");
+    const uPresence = gl.getUniformLocation(program, "uPresence");
     const uIntro = gl.getUniformLocation(program, "uIntro");
     const uNow = gl.getUniformLocation(program, "uNow");
     const uTrail = gl.getUniformLocation(program, "uTrail");
@@ -122,6 +119,7 @@ export default function Hero() {
     };
 
     const draw = () => {
+      tickTrail();
       const box = canvas.getBoundingClientRect();
       const t = now();
       const intro = reduceMotion ? 1 : Math.min((t - started) / 1.8, 1);
@@ -129,7 +127,7 @@ export default function Hero() {
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uScale, scale);
       gl.uniform2f(uOrigin, box.left, box.top);
-      gl.uniform3f(uMouse, trail.mouse.x, trail.mouse.y, trail.mouse.active ? 1 : 0);
+      gl.uniform1f(uPresence, trail.presence);
       gl.uniform1f(uIntro, intro * intro * (3 - 2 * intro));
       gl.uniform1f(uNow, reduceMotion ? 0 : t);
       gl.uniform3fv(uTrail, trail.data);

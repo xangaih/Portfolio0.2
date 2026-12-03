@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, trail } from "@/lib/trail";
+import { motion, useMotionValue } from "framer-motion";
+import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, tickTrail, trail } from "@/lib/trail";
 
 // Slow, grainy smoke. The cursor leaves a bright wake in it that fades out.
 const FRAGMENT = `
@@ -31,15 +31,14 @@ void main() {
 
   // Wake left behind the cursor, with a soft organic edge
   vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
-  float wake = trailAt(css, 84.0, 3.2);
+  float wake = trailAt(css, 70.0, 3.0);
   wake *= 0.7 + 0.7 * noise(css * 0.011 + vec2(t * 3.0, -t * 2.0));
   wake = clamp(wake, 0.0, 1.0);
 
-  // Gentle lens at the cursor; the wake pushes the smoke aside
+  // Gentle lens around the dot
   vec2 d = p - m;
-  float lens = exp(-dot(d, d) * 5.0);
-  p += d * 0.3 * lens;
-  p += wake * 0.2;
+  float lens = exp(-dot(d, d) * 5.0) * uPresence;
+  p += d * 0.22 * lens;
 
   vec2 q = vec2(fbm(p * 1.3 + t), fbm(p * 1.3 + vec2(5.2, 1.3) - t));
   vec2 r = vec2(fbm(p * 1.1 + q * 2.2 + vec2(1.7, 9.2) + t * 0.7), fbm(p * 1.1 + q * 2.2 + vec2(8.3, 2.8) - t * 0.6));
@@ -52,7 +51,7 @@ void main() {
   vec3 col = mix(dark, mid, smoothstep(0.0, 0.55, n));
   col = mix(col, light, smoothstep(0.45, 1.0, n));
   col = mix(col, vec3(0.30, 0.15, 0.07), 0.35 * smoothstep(0.3, 0.9, length(q - 0.5) * 2.0) * (1.0 - n));
-  col = mix(col, vec3(0.80, 0.69, 0.55), wake * 0.72);
+  col = mix(col, vec3(0.78, 0.67, 0.54), wake * wake * (3.0 - 2.0 * wake) * 0.6);
 
   // Vignette, then fade towards the page colour while scrolling
   col *= 1.0 - 0.35 * dot(uv - 0.5, uv - 0.5) * 2.0;
@@ -77,16 +76,18 @@ export default function Background() {
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
 
+  const animated = useRef(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, { stiffness: 380, damping: 32, mass: 0.6 });
-  const sy = useSpring(y, { stiffness: 380, damping: 32, mass: 0.6 });
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      x.set(e.clientX);
-      y.set(e.clientY);
+      // The dot normally rides the eased trail head; without animation it sits on the cursor
+      if (!animated.current) {
+        x.set(e.clientX);
+        y.set(e.clientY);
+      }
       setVisible(true);
       setHovering(!!(e.target as Element | null)?.closest?.("a, button, [data-cursor]"));
     };
@@ -113,11 +114,12 @@ export default function Background() {
     const uDim = gl.getUniformLocation(program, "uDim");
     const uScale = gl.getUniformLocation(program, "uScale");
     const uTrail = gl.getUniformLocation(program, "uTrail");
+    const uPresence = gl.getUniformLocation(program, "uPresence");
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const unsubscribe = subscribeTrail();
-    const mouse = { x: 0.5, y: 0.5 };
     let frame = 0;
+    animated.current = !reduceMotion;
     let scale = 1;
 
     const resize = () => {
@@ -129,9 +131,10 @@ export default function Background() {
     };
 
     const draw = () => {
+      tickTrail();
       if (trail.mouse.active) {
-        mouse.x += (trail.mouse.x / window.innerWidth - mouse.x) * 0.045;
-        mouse.y += (1 - trail.mouse.y / window.innerHeight - mouse.y) * 0.045;
+        x.set(trail.head.x);
+        y.set(trail.head.y);
       }
       // Bright in the hero, close to black once the visitor scrolls into the text
       const dim = 1 - 0.72 * Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
@@ -139,7 +142,8 @@ export default function Background() {
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, t);
       gl.uniform1f(uNow, t);
-      gl.uniform2f(uMouse, mouse.x, mouse.y);
+      gl.uniform2f(uMouse, trail.head.x / window.innerWidth, 1 - trail.head.y / window.innerHeight);
+      gl.uniform1f(uPresence, trail.presence);
       gl.uniform1f(uDim, dim);
       gl.uniform1f(uScale, scale);
       gl.uniform3fv(uTrail, trail.data);
@@ -162,19 +166,20 @@ export default function Background() {
     document.addEventListener("visibilitychange", wake);
     return () => {
       cancelAnimationFrame(frame);
+      animated.current = false;
       unsubscribe();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", wake);
     };
-  }, []);
+  }, [x, y]);
 
   return (
     <>
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full" />
       <motion.div
         aria-hidden="true"
-        style={{ x: sx, y: sy }}
+        style={{ x, y }}
         className="pointer-events-none fixed left-0 top-0 z-[70] mix-blend-difference"
       >
         <motion.div
