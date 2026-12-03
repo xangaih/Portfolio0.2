@@ -1,12 +1,15 @@
 "use client";
 
+import { container } from "@/components/ui";
+
 export default function Footer() {
   return (
-    <footer className="border-t border-[#122440] py-8 px-6">
-      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-600">
+    <footer className="pb-28 pt-4 sm:pb-10">
+      <div
+        className={`${container} flex flex-col items-center justify-between gap-3 text-sm text-dim sm:flex-row`}
+      >
         <p>
-          Built by{" "}
-          <span className="text-slate-400 font-medium">Khangai Enkhbat</span>
+          Built by <span className="font-medium text-fg/90">Khangai Enkhbat</span>
           {" "}with Next.js &amp; Tailwind CSS
         </p>
         <p>
@@ -14,7 +17,7 @@ export default function Footer() {
             href="https://github.com/xangaih"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-cyan-400 transition-colors"
+            className="transition-colors hover:text-accent"
           >
             github.com/xangaih
           </a>

@@ -1,9 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { Briefcase, Calendar } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
+import { Reveal, SectionHeader, card, chip, container } from "@/components/ui";
 
 const experiences = [
   {
@@ -59,76 +57,71 @@ const experiences = [
 ];
 
 export default function Experience() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="experience" className="py-28 px-6 bg-[#071428]/50">
-      <div className="max-w-5xl mx-auto" ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-3 mb-16"
-        >
-          <span className="text-cyan-400 text-sm font-mono tracking-widest uppercase">02.</span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white">Experience</h2>
-          <div className="flex-1 h-px bg-[#122440] max-w-xs ml-2" />
-        </motion.div>
+    <section id="experience" className="py-16 sm:py-24">
+      <div className={container}>
+        <SectionHeader index="02" title="Experience" meta={`${experiences.length} roles`} />
 
-        <div className="relative">
-          {/* Vertical timeline line */}
-          <div className="absolute left-5 top-0 bottom-0 w-px bg-[#122440] hidden sm:block" />
-
-          <div className="flex flex-col gap-10">
-            {experiences.map((exp, i) => (
-              <motion.div
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          {experiences.map((exp, i) => {
+            const current = exp.period.includes("Present");
+            return (
+              <Reveal
                 key={exp.company}
-                initial={{ opacity: 0, x: -40 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.15 }}
-                className="relative sm:pl-16"
+                delay={current ? 0 : 0.08 * i}
+                className={`${card} group p-7 transition-colors duration-300 hover:border-accent/50 sm:p-9 ${
+                  current ? "grid gap-8 lg:col-span-3 lg:grid-cols-12 lg:p-12" : "flex flex-col"
+                }`}
               >
-                {/* Timeline dot */}
-                <div className="absolute left-3.5 top-5 w-3 h-3 rounded-full bg-cyan-400 border-2 border-[#040d1a] shadow-lg shadow-cyan-400/30 hidden sm:block" />
-
-                <div className="group bg-[#0c1f3a] border border-[#122440] rounded-2xl p-6 sm:p-8 hover:border-cyan-400/35 hover:bg-[#0e2340] transition-all duration-300">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <Briefcase size={15} className="text-cyan-400" />
-                        <span className="text-xs text-cyan-400 font-semibold tracking-wide uppercase">
-                          {exp.company}
-                        </span>
-                      </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-white">{exp.role}</h3>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 whitespace-nowrap">
-                      <Calendar size={12} />
-                      <span>{exp.period}</span>
-                    </div>
+                <div className={current ? "flex flex-col lg:col-span-5" : "flex flex-col"}>
+                  <div className="mb-8 flex items-center justify-between gap-4 text-xs text-dim">
+                    <span className="font-mono">0{i + 1}</span>
+                    <span className="flex items-center gap-1.5 whitespace-nowrap">
+                      {current ? (
+                        <span className="size-1.5 animate-pulse rounded-full bg-accent" />
+                      ) : (
+                        <Calendar size={12} />
+                      )}
+                      {exp.period}
+                    </span>
                   </div>
 
-                  {exp.highlight && (
-                    <p className="text-slate-400 text-sm leading-relaxed mb-5 font-medium">
-                      {exp.highlight}
+                  <h3 className="text-2xl font-semibold leading-[1.1] tracking-[-0.035em] sm:text-3xl">
+                    <span className="block text-fg">{exp.company}.</span>
+                    <span className="block text-muted">{exp.role}</span>
+                  </h3>
+
+                  {exp.location && (
+                    <p className="mt-4 flex items-center gap-1.5 text-sm text-dim">
+                      <MapPin size={13} />
+                      {exp.location}
                     </p>
                   )}
+                </div>
 
-                  <div className="flex flex-wrap gap-2">
+                <div className={current ? "lg:col-span-7 lg:self-end" : "mt-8 flex flex-1 flex-col"}>
+                  {exp.highlight && (
+                    <ul className="mb-8 flex flex-col gap-2.5">
+                      {exp.highlight.split(" · ").map((line) => (
+                        <li key={line} className="flex items-start gap-2.5 text-base leading-snug text-fg/90">
+                          <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className={`flex flex-wrap gap-2 ${current ? "" : "mt-auto"}`}>
                     {exp.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-xs font-mono px-3 py-1 rounded-md bg-[#071428] border border-[#1a3a5c] text-slate-400 group-hover:border-cyan-400/20 transition-colors"
-                      >
+                      <span key={tag} className={chip}>
                         {tag}
                       </span>
                     ))}
                   </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
