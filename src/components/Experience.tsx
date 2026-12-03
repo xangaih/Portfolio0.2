@@ -13,7 +13,7 @@ const experiences = [
     company: "Hotbox",
     role: "Junior Software Engineer",
     period: "Jul 2026 — Oct 2026",
-    note: "Forward-deployed with customers · RAG pipelines and backend infrastructure",
+    note: "Forward-deployed with customers",
   },
   {
     company: "Rayca Precision",
