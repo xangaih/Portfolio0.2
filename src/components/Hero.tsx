@@ -69,7 +69,7 @@ export default function Hero() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
-            Research &amp; Development Specialist
+            R&amp;D Specialist at The Bot Company
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={14} />

@@ -5,9 +5,9 @@ import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring } fro
 import { ArrowUpRight } from "lucide-react";
 
 export const container = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10";
-export const card = "rounded-[28px] border border-line bg-card sm:rounded-[36px]";
-export const chip =
-  "inline-flex items-center rounded-full border border-line bg-card-2 px-3.5 py-1.5 text-sm font-medium text-fg/90 whitespace-nowrap";
+export const row = "group border-t border-line-strong last:border-b";
+export const toggleIcon =
+  "grid size-9 shrink-0 place-items-center rounded-full border border-line-strong text-fg transition-all duration-300 group-hover:border-fg";
 
 /** Honors the visitor's reduced-motion setting for every animation below it. */
 export function MotionProvider({ children }: { children: ReactNode }) {

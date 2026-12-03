@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 const GAP = 26; // distance between dots
-const RADIUS = 150; // how far the cursor reaches
+const RADIUS = 150; // how far the cursor pushes
+const REVEAL = 240; // how far around the cursor dots are visible
 const PUSH = 2.4; // how hard dots are pushed away
 const SPRING = 0.06;
 const FRICTION = 0.84;
@@ -12,9 +13,9 @@ const FRICTION = 0.84;
 type Dot = { x: number; y: number; ox: number; oy: number; vx: number; vy: number };
 
 /**
- * Background dot grid that parts around the cursor and springs back, plus a
- * small dot that trails the cursor and grows over links and buttons.
- * Mouse only: touch screens and reduced-motion visitors get the static grid.
+ * A dot grid that only shows around the cursor, parts as it passes and springs
+ * back, plus a small dot that trails the cursor and grows over links and buttons.
+ * Mouse only: touch screens and reduced-motion visitors get a plain page.
  */
 export default function CursorField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,7 +34,7 @@ export default function CursorField() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const styles = getComputedStyle(document.documentElement);
-    const accent = styles.getPropertyValue("--color-accent").trim() || "#f04e1f";
+    const accent = styles.getPropertyValue("--color-accent").trim() || "#2f6b4f";
 
     let dots: Dot[] = [];
     let width = 0;
@@ -64,10 +65,7 @@ export default function CursorField() {
       ctx.clearRect(0, 0, width, height);
       let moving = false;
 
-      // Resting dots in one batch
-      ctx.fillStyle = "rgb(22 22 21 / 0.16)";
-      ctx.beginPath();
-      const near: [Dot, number][] = [];
+      ctx.fillStyle = accent;
 
       for (const dot of dots) {
         const dx = dot.x + dot.ox - mouse.x;
@@ -88,22 +86,13 @@ export default function CursorField() {
         const displaced = Math.abs(dot.ox) + Math.abs(dot.oy);
         if (displaced > 0.05 || Math.abs(dot.vx) + Math.abs(dot.vy) > 0.05) moving = true;
 
-        const glow = Math.max(pull, Math.min(displaced / 24, 1));
-        if (glow > 0.02) {
-          near.push([dot, glow]);
-        } else {
-          ctx.moveTo(dot.x + 1, dot.y);
-          ctx.arc(dot.x, dot.y, 1, 0, Math.PI * 2);
-        }
-      }
-      ctx.fill();
-
-      // Dots near the cursor: bigger and tinted with the accent
-      ctx.fillStyle = accent;
-      for (const [dot, glow] of near) {
-        ctx.globalAlpha = 0.25 + glow * 0.75;
+        // Visible only near the cursor, or while still settling back
+        const reveal = dist < REVEAL ? 1 - dist / REVEAL : 0;
+        const glow = Math.max(reveal, Math.min(displaced / 24, 1));
+        if (glow < 0.02) continue;
+        ctx.globalAlpha = Math.min(glow * glow * 1.6, 0.9);
         ctx.beginPath();
-        ctx.arc(dot.x + dot.ox, dot.y + dot.oy, 1 + glow * 1.8, 0, Math.PI * 2);
+        ctx.arc(dot.x + dot.ox, dot.y + dot.oy, 1 + pull * 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

@@ -2,7 +2,7 @@
 
 import { Mail, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
-import { PillLink, Reveal, SectionHeader, card, container } from "@/components/ui";
+import { PillLink, Reveal, SectionHeader, container } from "@/components/ui";
 
 const contacts = [
   {
@@ -56,35 +56,31 @@ export default function Contact() {
             </div>
           </Reveal>
 
-          {/* Contact cards */}
-          <div className="flex flex-col gap-3 sm:gap-4 lg:col-span-5">
-            {contacts.map((c, i) => {
+          {/* Contact links */}
+          <Reveal delay={0.1} className="flex flex-col justify-center lg:col-span-5 lg:pl-8">
+            {contacts.map((c) => {
               const Icon = c.icon;
               return (
-                <Reveal key={c.label} delay={0.08 * (i + 1)} className="flex flex-1">
-                  <a
-                    href={c.href}
-                    target={c.href.startsWith("mailto") ? undefined : "_blank"}
-                    rel="noopener noreferrer"
-                    className={`${card} group flex flex-1 items-center gap-5 p-6 transition-colors duration-300 hover:border-fg sm:p-8`}
-                  >
-                    <div className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-card-2 text-fg transition-colors duration-300 group-hover:bg-fg group-hover:text-ink">
-                      <Icon size={20} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-muted">{c.label}</p>
-                      <p className="break-all text-base font-semibold tracking-tight text-fg">{c.value}</p>
-                      <p className="mt-0.5 text-sm text-dim">{c.description}</p>
-                    </div>
-                    <ArrowUpRight
-                      size={20}
-                      className="shrink-0 text-dim transition-all duration-300 group-hover:rotate-45 group-hover:text-fg"
-                    />
-                  </a>
-                </Reveal>
+                <a
+                  key={c.label}
+                  href={c.href}
+                  target={c.href.startsWith("mailto") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-5 border-t border-line-strong py-6 last:border-b"
+                >
+                  <Icon size={20} className="shrink-0 text-fg" />
+                  <div className="min-w-0 flex-1 transition-transform duration-300 ease-out group-hover:translate-x-3">
+                    <p className="break-all text-base font-semibold tracking-tight text-fg sm:text-lg">{c.value}</p>
+                    <p className="mt-0.5 text-sm text-muted">{c.description}</p>
+                  </div>
+                  <ArrowUpRight
+                    size={20}
+                    className="shrink-0 text-dim transition-all duration-300 group-hover:rotate-45 group-hover:text-fg"
+                  />
+                </a>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Reveal, SectionHeader, card, container } from "@/components/ui";
+import { Reveal, SectionHeader, container } from "@/components/ui";
 
 const skillCategories = [
   {
@@ -35,12 +35,12 @@ export default function Skills() {
       <div className={container}>
         <SectionHeader index="04" title="Skills" />
 
-        <Reveal className={`${card} overflow-hidden`}>
+        <Reveal>
           <dl>
             {skillCategories.map((cat) => (
               <div
                 key={cat.label}
-                className="grid gap-3 border-b border-line px-6 py-6 last:border-b-0 sm:px-10 sm:py-7 md:grid-cols-12 md:gap-8"
+                className="grid gap-3 border-t border-line-strong py-6 last:border-b sm:py-7 md:grid-cols-12 md:gap-8"
               >
                 <dt className="text-sm text-muted md:col-span-3 md:pt-1">{cat.label}</dt>
                 <dd className="flex flex-wrap gap-x-6 gap-y-2 md:col-span-9">
