@@ -1,10 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { ExternalLink, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, Minus, Plus, Zap, Shield, Globe, Phone, Receipt, Target } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
+import { Reveal, SectionHeader, card, chip, container } from "@/components/ui";
 
 const projects = [
   {
@@ -16,8 +15,6 @@ const projects = [
     tech: ["Python", "Guava SDK", "FastAPI", "SQLite", "Multi-Agent", "Voice AI", "Multimodal"],
     github: "https://github.com/xangaih/guava-agent.git",
     live: null,
-    accent: "from-amber-400/20 to-orange-600/10",
-    border: "hover:border-amber-400/50",
     tag: "Voice AI / Agents",
   },
   {
@@ -29,8 +26,6 @@ const projects = [
     tech: ["Python", "FastAPI", "Claude Sonnet", "Qwen3 / vLLM", "Tavily", "SSE", "React", "Vite"],
     github: "https://github.com/xangaih/Reciepts.git",
     live: "https://receipts-frontend-production.up.railway.app/",
-    accent: "from-rose-400/20 to-pink-600/10",
-    border: "hover:border-rose-400/50",
     tag: "AI / Cost-Aware LLM Cascade",
   },
   {
@@ -42,8 +37,6 @@ const projects = [
     tech: ["Python", "Claude Sonnet", "FastAPI", "React", "Tailwind CSS", "Concurrent Pipelines"],
     github: "https://github.com/xangaih/Possible_leads.git",
     live: null,
-    accent: "from-lime-400/20 to-green-600/10",
-    border: "hover:border-lime-400/50",
     tag: "AI / Lead Scoring",
   },
   {
@@ -55,8 +48,6 @@ const projects = [
     tech: ["Python", "LangChain", "FAISS", "OpenAI API", "Streamlit", "REST APIs", "Linux"],
     github: "https://github.com/xangaih/ACE_AI.git",
     live: null,
-    accent: "from-cyan-400/20 to-blue-500/10",
-    border: "hover:border-cyan-400/50",
     tag: "AI / LLM",
   },
   {
@@ -68,8 +59,6 @@ const projects = [
     tech: ["Python", "TensorFlow", "LLMs", "Gradio", "Docker", "CI/CD", "NumPy", "pandas"],
     github: "https://github.com/xangaih/Toxic-Comment-Classification.git",
     live: null,
-    accent: "from-violet-400/20 to-purple-600/10",
-    border: "hover:border-violet-400/50",
     tag: "ML / NLP",
   },
   {
@@ -81,109 +70,106 @@ const projects = [
     tech: ["React Native", "TypeScript", "MongoDB", "AWS", "Firebase", "Azure", "CI/CD"],
     github: "https://github.com/xangaih/GTG.git",
     live: null,
-    accent: "from-emerald-400/20 to-teal-600/10",
-    border: "hover:border-emerald-400/50",
     tag: "Full-Stack / Cloud",
   },
 ];
 
-export default function Projects() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+type Project = (typeof projects)[number];
+
+const linkButton =
+  "inline-flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-fg transition-colors duration-200 hover:border-accent hover:text-accent";
+
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const Icon = project.icon;
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <section id="projects" className="py-28 px-6">
-      <div className="max-w-5xl mx-auto" ref={ref}>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-3 mb-16"
+    <Reveal
+      delay={0.08 * (index % 2)}
+      className={`${card} group flex flex-col p-7 transition-colors duration-300 hover:border-accent/50 sm:p-10`}
+    >
+      <article className="flex flex-1 flex-col">
+        <div className="mb-10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="grid size-11 place-items-center rounded-2xl border border-line bg-card-2 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-ink">
+              <Icon size={19} />
+            </div>
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted">{project.tag}</span>
+          </div>
+          <span className="font-mono text-xs text-dim">
+            {pad(index + 1)} / {pad(projects.length)}
+          </span>
+        </div>
+
+        <h3 className="mb-5 text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-4xl">
+          <span className="block text-fg">{project.title}.</span>
+          <span className="block text-muted">{project.subtitle}</span>
+        </h3>
+
+        <p
+          id={`project-${index}-description`}
+          className={`text-base leading-relaxed text-muted ${expanded ? "" : "line-clamp-4"}`}
         >
-          <span className="text-cyan-400 text-sm font-mono tracking-widest uppercase">03.</span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white">Projects</h2>
-          <div className="flex-1 h-px bg-[#122440] max-w-xs ml-2" />
-        </motion.div>
+          {project.description}
+        </p>
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          aria-controls={`project-${index}-description`}
+          className="mt-3 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-fg transition-colors hover:text-accent"
+        >
+          {expanded ? <Minus size={14} /> : <Plus size={14} />}
+          {expanded ? "Show less" : "Read more"}
+        </button>
 
-        <div className="flex flex-col gap-8">
-          {projects.map((project, i) => {
-            const Icon = project.icon;
-            return (
-              <motion.article
-                key={project.title}
-                initial={{ opacity: 0, y: 40 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.55, delay: i * 0.15 }}
-                className={`group relative overflow-hidden bg-[#0c1f3a] border border-[#122440] rounded-2xl p-7 sm:p-9 transition-all duration-300 ${project.border}`}
-              >
-                {/* Gradient backdrop */}
-                <div className={`absolute top-0 right-0 w-64 h-64 rounded-full bg-gradient-to-bl ${project.accent} blur-3xl opacity-60 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
+        <div className="mt-8 flex flex-wrap gap-2">
+          {project.tech.map((t) => (
+            <span key={t} className={chip}>
+              {t}
+            </span>
+          ))}
+        </div>
 
-                <div className="relative z-10">
-                  {/* Header */}
-                  <div className="flex items-start justify-between gap-4 mb-5">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-xl bg-[#071428] border border-[#1a3a5c]">
-                        <Icon size={20} className="text-cyan-400" />
-                      </div>
-                      <div>
-                        <span className="text-xs font-semibold text-cyan-400/70 tracking-widest uppercase mb-0.5 block">
-                          {project.tag}
-                        </span>
-                        <h3 className="text-xl sm:text-2xl font-bold text-white leading-tight">
-                          {project.title}
-                        </h3>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0 mt-1">
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${project.title} GitHub`}
-                        className="text-slate-500 hover:text-cyan-400 transition-colors duration-200"
-                      >
-                        <GithubIcon size={20} />
-                      </a>
-                      {project.live && (
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`${project.title} Live Demo`}
-                          className="text-slate-500 hover:text-cyan-400 transition-colors duration-200"
-                        >
-                          <ExternalLink size={20} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
+        <div className="mt-auto flex flex-wrap gap-2 pt-8">
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} GitHub`}
+            className={linkButton}
+          >
+            <GithubIcon size={16} />
+            GitHub
+          </a>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.title} Live Demo`}
+              className={linkButton}
+            >
+              <ExternalLink size={16} />
+              Live Demo
+            </a>
+          )}
+        </div>
+      </article>
+    </Reveal>
+  );
+}
 
-                  {/* Subtitle */}
-                  <p className="text-sm font-semibold text-slate-400 mb-4 uppercase tracking-wider">
-                    {project.subtitle}
-                  </p>
+export default function Projects() {
+  return (
+    <section id="projects" className="py-16 sm:py-24">
+      <div className={container}>
+        <SectionHeader index="03" title="Projects" meta={`${projects.length} projects`} />
 
-                  {/* Description */}
-                  <p className="text-slate-300 text-base leading-relaxed mb-7">
-                    {project.description}
-                  </p>
-
-                  {/* Tech stack */}
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="text-xs font-mono px-3 py-1.5 rounded-lg bg-[#071428] border border-[#1a3a5c] text-slate-400 group-hover:border-[#1e4870] transition-colors"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.article>
-            );
-          })}
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
+          {projects.map((project, i) => (
+            <ProjectCard key={project.title} project={project} index={i} />
+          ))}
         </div>
       </div>
     </section>

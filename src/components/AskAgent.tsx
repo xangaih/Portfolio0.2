@@ -15,7 +15,7 @@ const INTRO: ChatMessage = {
 };
 
 export default function AskAgent() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INTRO]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,7 +65,7 @@ export default function AskAgent() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1, duration: 0.4 }}
         aria-label={open ? "Close chat" : "Ask about Khangai"}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3.5 rounded-full bg-cyan-400 text-[#040d1a] font-bold text-sm shadow-xl shadow-cyan-400/30 hover:bg-cyan-300 hover:shadow-cyan-400/50 transition-all duration-200"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3.5 rounded-full bg-accent text-accent-ink font-semibold text-sm shadow-xl shadow-black/40 hover:brightness-110 transition-all duration-200"
       >
         {open ? <X size={18} /> : <Sparkles size={18} />}
         <span className="hidden sm:inline">{open ? "Close" : "Ask about me"}</span>
@@ -78,16 +78,16 @@ export default function AskAgent() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] max-w-sm h-[70vh] max-h-[560px] flex flex-col rounded-2xl border border-[#122440] bg-[#0c1f3a] shadow-2xl shadow-black/40 overflow-hidden"
+            className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] max-w-sm h-[70vh] max-h-[560px] flex flex-col rounded-[28px] border border-line-strong bg-card shadow-2xl shadow-black/60 overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-[#122440] bg-[#071428]">
-              <div className="w-9 h-9 rounded-xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center">
-                <Sparkles size={16} className="text-cyan-400" />
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-line bg-card-2">
+              <div className="w-9 h-9 rounded-full bg-accent flex items-center justify-center">
+                <Sparkles size={16} className="text-accent-ink" />
               </div>
               <div>
-                <p className="text-sm font-bold text-white">Ask about Khangai</p>
-                <p className="text-xs text-slate-500">AI assistant · trained on his portfolio</p>
+                <p className="text-sm font-semibold text-fg">Ask about Khangai</p>
+                <p className="text-xs text-dim">AI assistant · trained on his portfolio</p>
               </div>
             </div>
 
@@ -98,15 +98,15 @@ export default function AskAgent() {
                   key={i}
                   className={`max-w-[85%] text-sm leading-relaxed rounded-2xl px-4 py-2.5 ${
                     m.role === "user"
-                      ? "self-end bg-cyan-400 text-[#040d1a] font-medium rounded-br-sm"
-                      : "self-start bg-[#071428] border border-[#1a3a5c] text-slate-300 rounded-bl-sm"
+                      ? "self-end bg-accent text-accent-ink font-medium rounded-br-sm"
+                      : "self-start bg-card-2 border border-line text-fg/90 rounded-bl-sm"
                   }`}
                 >
                   {m.content}
                 </div>
               ))}
               {loading && (
-                <div className="self-start flex items-center gap-2 text-slate-500 text-xs px-2">
+                <div className="self-start flex items-center gap-2 text-dim text-xs px-2">
                   <Loader2 size={14} className="animate-spin" />
                   Thinking...
                 </div>
@@ -123,7 +123,7 @@ export default function AskAgent() {
                     <button
                       key={s}
                       onClick={() => sendMessage(s)}
-                      className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[#071428] border border-[#1a3a5c] text-slate-400 hover:border-cyan-400/40 hover:text-cyan-400 transition-colors"
+                      className="text-xs font-medium px-3 py-1.5 rounded-full bg-card-2 border border-line text-muted hover:border-accent hover:text-accent transition-colors"
                     >
                       {s}
                     </button>
@@ -138,7 +138,7 @@ export default function AskAgent() {
                 e.preventDefault();
                 sendMessage(input);
               }}
-              className="flex items-center gap-2 p-3 border-t border-[#122440] bg-[#071428]"
+              className="flex items-center gap-2 p-3 border-t border-line bg-card-2"
             >
               <input
                 value={input}
@@ -147,13 +147,13 @@ export default function AskAgent() {
                 maxLength={1000}
                 disabled={loading}
                 autoFocus
-                className="flex-1 bg-[#0c1f3a] border border-[#1a3a5c] rounded-xl px-3.5 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-400/50 disabled:opacity-50"
+                className="flex-1 bg-card border border-line rounded-full px-4 py-2.5 text-sm text-fg placeholder:text-dim focus:outline-none focus:border-accent disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send"
-                className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl bg-cyan-400 text-[#040d1a] hover:bg-cyan-300 disabled:opacity-40 disabled:hover:bg-cyan-400 transition-colors"
+                className="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-accent text-accent-ink hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100 transition-colors"
               >
                 <Send size={16} />
               </button>

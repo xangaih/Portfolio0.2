@@ -1,130 +1,147 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, Mail } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import { PillLink, container } from "@/components/ui";
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const socials = [
+  { icon: GithubIcon, href: "https://github.com/xangaih", label: "GitHub" },
+  { icon: LinkedinIcon, href: "https://www.linkedin.com/in/khangai-enkhbat-mongol01/", label: "LinkedIn" },
+  { icon: Mail, href: "mailto:khangaienkhbat2026@depauw.edu", label: "Email" },
+];
+
+/** Local time in Greencastle, IN. Rendered only on the client to avoid a hydration mismatch. */
+function LocalTime() {
+  const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    const format = () =>
+      new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "America/Indiana/Indianapolis",
+      }).format(new Date());
+    const tick = () => setTime(format());
+    tick();
+    const id = setInterval(tick, 15_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <span className="font-mono tabular-nums">{time ?? "--:--"} local</span>;
+}
+
+function RisingWord({ word, delay, className = "" }: { word: string; delay: number; className?: string }) {
+  return (
+    <span className={`-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-bottom ${className}`}>
+      {word.split("").map((letter, i) => (
+        <motion.span
+          key={i}
+          initial={{ y: "110%" }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.9, delay: delay + i * 0.035, ease }}
+          className="inline-block"
+        >
+          {letter}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
 
 export default function Hero() {
   return (
-    <section
-      id="hero"
-      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden noise-bg"
-    >
-      {/* Background gradients */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-cyan-500/5 blur-[120px]" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-blue-600/5 blur-[100px]" />
-        <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full bg-cyan-400/4 blur-[80px]" />
-      </div>
+    <section id="hero" className="relative flex min-h-svh flex-col overflow-hidden pb-24 pt-28">
+      {/* Soft accent glow */}
+      <div className="pointer-events-none absolute -right-40 -top-40 size-[640px] rounded-full bg-accent/10 blur-[160px]" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-        {/* Status badge */}
+      <div className={`${container} relative flex flex-1 flex-col`}>
+        {/* Meta row */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/5 text-cyan-400 text-sm font-medium mb-8"
+          transition={{ duration: 0.6, delay: 0.2, ease }}
+          className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted"
         >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          Junior Software Engineer at Hotbox
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-line bg-card px-4 py-2 font-medium text-fg">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-2 rounded-full bg-accent" />
+            </span>
+            Junior Software Engineer at Hotbox
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin size={14} />
+            Greencastle, IN
+          </span>
+          <LocalTime />
+          <div className="flex items-center gap-2 sm:ml-auto">
+            {socials.map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="grid size-10 place-items-center rounded-full border border-line text-muted transition-colors duration-200 hover:border-accent hover:text-accent"
+              >
+                <Icon size={17} />
+              </a>
+            ))}
+          </div>
         </motion.div>
+
+        <div className="flex-1" />
 
         {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-white mb-4 leading-none"
+        <h1
+          aria-label="Khangai Enkhbat"
+          className="mt-16 text-[clamp(3.6rem,15.5vw,15rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-fg"
         >
-          Khangai
-          <br />
-          <span className="text-cyan-400 glow-text">Enkhbat</span>
-        </motion.h1>
+          <span aria-hidden="true">
+            <RisingWord word="Khangai" delay={0.25} />
+            <br />
+            <RisingWord word="Enkhbat" delay={0.4} className="text-muted" />
+            <motion.span
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 1.05, ease }}
+              className="ml-[0.06em] inline-block size-[0.14em] rounded-full bg-accent"
+            />
+          </span>
+        </h1>
 
-        {/* Role */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="text-xl sm:text-2xl font-semibold text-slate-300 mb-6 tracking-wide"
-        >
-          Software Engineer &nbsp;·&nbsp; AI &amp; Full-Stack
-        </motion.p>
-
-        {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.45 }}
-          className="max-w-2xl mx-auto text-base sm:text-lg text-slate-400 leading-relaxed mb-10"
-        >
-          CS &amp; Data Science graduate of DePauw University (May 2026). I ship production software — AI platforms,
-          full-stack applications, and scalable systems — fast and with purpose.
-        </motion.p>
-
-        {/* CTAs */}
+        {/* Role, tagline, actions */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.55 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14"
+          transition={{ duration: 0.7, delay: 0.75, ease }}
+          className="mt-8 grid gap-8 border-t border-line pt-6 sm:mt-10 lg:grid-cols-12 lg:items-end"
         >
-          <a
-            href="#projects"
-            className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-cyan-400 text-[#040d1a] font-bold text-sm tracking-wide hover:bg-cyan-300 transition-all duration-200 shadow-lg shadow-cyan-400/20 hover:shadow-cyan-400/40"
-          >
-            View Projects
-            <ArrowDown size={16} className="group-hover:translate-y-0.5 transition-transform" />
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/15 text-white font-semibold text-sm tracking-wide hover:bg-white/5 hover:border-white/30 transition-all duration-200"
-          >
-            Get In Touch
-          </a>
-        </motion.div>
+          <div className="lg:col-span-7">
+            <p className="mb-3 text-xl font-semibold tracking-tight text-fg sm:text-2xl">
+              Software Engineer &nbsp;·&nbsp; AI &amp; Full-Stack
+            </p>
+            <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+              CS &amp; Data Science graduate of DePauw University (May 2026). I ship production software — AI
+              platforms, full-stack applications, and scalable systems — fast and with purpose.
+            </p>
+          </div>
 
-        {/* Social links */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="flex items-center justify-center gap-6"
-        >
-          {[
-            { icon: GithubIcon, href: "https://github.com/xangaih", label: "GitHub" },
-            { icon: LinkedinIcon, href: "https://www.linkedin.com/in/khangai-enkhbat-mongol01/", label: "LinkedIn" },
-            { icon: Mail, href: "mailto:khangaienkhbat2026@depauw.edu", label: "Email" },
-          ].map(({ icon: Icon, href, label }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="text-slate-500 hover:text-cyan-400 transition-colors duration-200"
-            >
-              <Icon size={20} />
-            </a>
-          ))}
+          <div className="flex flex-col gap-5 lg:col-span-5 lg:items-end">
+            <div className="flex flex-wrap items-center gap-3">
+              <PillLink href="#projects" variant="accent">
+                View Projects
+              </PillLink>
+              <PillLink href="#contact">Get In Touch</PillLink>
+            </div>
+          </div>
         </motion.div>
       </div>
-
-      {/* Scroll hint */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-slate-600"
-      >
-        <span className="text-xs tracking-widest uppercase">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-        >
-          <ArrowDown size={14} />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }

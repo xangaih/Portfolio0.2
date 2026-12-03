@@ -7,19 +7,22 @@ import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import AskAgent from "@/components/AskAgent";
+import { MotionProvider } from "@/components/ui";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#040d1a]">
-      <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Skills />
-      <Contact />
-      <Footer />
-      <AskAgent />
-    </main>
+    <MotionProvider>
+      <main className="min-h-screen">
+        <Navbar />
+        <Hero />
+        <About />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Contact />
+        <Footer />
+        <AskAgent />
+      </main>
+    </MotionProvider>
   );
 }
