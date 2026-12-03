@@ -1,94 +1,99 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus } from "lucide-react";
-import { Reveal, SectionHeader, container } from "@/components/ui";
+import type { ReactNode } from "react";
+import { Reveal, container, label } from "@/components/ui";
 
-const stats = [
-  { value: "3+", label: "Years Building" },
-  { value: "3", label: "Internships" },
-  { value: "35%", label: "Workflow Reduction" },
-  { value: "Dean's List", label: "3× Honoree" },
+const experiences = [
+  {
+    company: "The Bot Company",
+    role: "Research & Development Specialist",
+    period: "Sep 2026 — Present",
+    note: "Building bots",
+  },
+  {
+    company: "Hotbox",
+    role: "Junior Software Engineer",
+    period: "Jul 2026 — Oct 2026",
+    note: "RAG pipelines and backend infrastructure",
+  },
+  {
+    company: "Rayca Precision",
+    role: "Software Engineer Intern",
+    period: "Nov 2024 — Feb 2025",
+    note: "Cut manual workflows by 35% · Improved system reliability by 30%",
+  },
+  {
+    company: "TechPoint",
+    role: "Xplore Program · Software Engineer",
+    period: "Jun 2024 — Jul 2024",
+    note: "Boosted engagement 40% · Cut release cycles by 25%",
+  },
+  {
+    company: "Digital Consulting LLC",
+    role: "Software Engineer Intern",
+    period: "Nov 2021 — Jan 2022",
+    note: "Improved throughput by 28% · Reduced system overhead by 22%",
+  },
 ];
 
-const facts = ["DePauw University · CS / Data Science", "San Francisco, CA", "Salesforce Dev I (In Progress)"];
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Reveal className="grid gap-4 py-10 sm:py-14 md:grid-cols-12 md:gap-8">
+      <h3 className={`${label} md:col-span-3`}>{title}</h3>
+      <div className="md:col-span-9">{children}</div>
+    </Reveal>
+  );
+}
 
 export default function About() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <section id="about" className="py-16 sm:py-24">
+    <section id="about" className="py-10 sm:py-16">
       <div className={container}>
-        <SectionHeader index="01" title="About Me" />
-
-        <Reveal className="max-w-5xl">
-          <p className="text-2xl font-medium leading-[1.2] tracking-[-0.025em] text-fg sm:text-[2.5rem]">
+        <Block title="About">
+          <p className="max-w-4xl text-2xl font-medium leading-[1.2] tracking-[-0.025em] text-fg sm:text-[2.5rem]">
             I&apos;m a Computer Science &amp; Data Science graduate of DePauw University (May 2026).{" "}
             <span className="text-muted">
               I care deeply about writing software that solves real problems — the kind that ships fast, holds
               up in production, and scales.
             </span>
           </p>
+        </Block>
 
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.div
-                id="about-more"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden"
+        <Block title="Experience">
+          <ul>
+            {experiences.map((exp) => (
+              <li
+                key={exp.company}
+                className="group grid gap-1 border-t border-line py-5 first:border-t-0 first:pt-0 sm:grid-cols-9 sm:gap-8"
               >
-                <div className="grid max-w-4xl gap-6 pt-8 text-base leading-relaxed text-muted sm:grid-cols-2 sm:gap-10">
-                  <p>
-                    Across internships at Rayca Precision and TechPoint, I&apos;ve cut manual workflows by 35%,
-                    improved system reliability by 30%, and shipped high-impact features end-to-end. I thrive
-                    in fast-moving environments where ownership and craft matter equally.
-                  </p>
-                  <p>
-                    Now a Research &amp; Development Specialist at The Bot Company in San Francisco, building
-                    bots, after building RAG pipelines and backend infrastructure at Hotbox. Pursuing my
-                    Salesforce Platform Developer I certification alongside it.
-                  </p>
+                <p className="text-lg font-semibold tracking-[-0.02em] text-fg transition-transform duration-300 ease-out group-hover:translate-x-2 sm:col-span-3 sm:text-xl">
+                  {exp.company}
+                </p>
+                <div className="sm:col-span-4">
+                  <p className="text-base text-fg">{exp.role}</p>
+                  <p className="mt-0.5 text-sm text-muted">{exp.note}</p>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                <p className="text-sm text-muted sm:col-span-2 sm:text-right">{exp.period}</p>
+              </li>
+            ))}
+          </ul>
+        </Block>
 
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="about-more"
-            className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-fg transition-colors hover:text-accent"
-          >
-            <span className="grid size-7 place-items-center rounded-full border border-line-strong">
-              {open ? <Minus size={14} /> : <Plus size={14} />}
+        <Block title="Tools">
+          <p className="max-w-3xl text-lg leading-relaxed text-fg sm:text-xl">
+            Python, TypeScript, LangChain, LangGraph, FAISS, FastAPI, React, React Native, PostgreSQL, AWS and
+            Docker.
+          </p>
+        </Block>
+
+        <Block title="Education">
+          <p className="max-w-3xl text-lg leading-relaxed text-fg sm:text-xl">
+            DePauw University, Computer Science &amp; Data Science, 2026.{" "}
+            <span className="text-muted">
+              Dean&apos;s List, 3× honoree. Salesforce Platform Developer I in progress.
             </span>
-            {open ? "Show less" : "More about me"}
-          </button>
-        </Reveal>
-
-        <Reveal className="mt-14 grid grid-cols-2 gap-y-8 border-t border-line-strong pt-8 sm:mt-20 lg:grid-cols-4">
-          {stats.map(({ value, label }) => (
-            <div key={label}>
-              <p className="mb-2 text-3xl font-semibold leading-none tracking-[-0.045em] text-fg sm:text-5xl">
-                {value}
-              </p>
-              <p className="text-sm text-muted">{label}</p>
-            </div>
-          ))}
-        </Reveal>
-
-        <Reveal className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm text-muted">
-          {facts.map((fact) => (
-            <span key={fact} className="flex items-center gap-2.5">
-              <span className="size-1.5 rounded-full bg-accent" />
-              {fact}
-            </span>
-          ))}
-        </Reveal>
+          </p>
+        </Block>
       </div>
     </section>
   );
