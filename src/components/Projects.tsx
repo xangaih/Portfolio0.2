@@ -2,7 +2,7 @@
 
 import { useState, type PointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import { Reveal, SectionHeader, container, display, label, textLink } from "@/components/ui";
+import { Reveal, SectionHeader, container, label, textLink } from "@/components/ui";
 
 type Project = {
   title: string;
@@ -123,18 +123,24 @@ export default function Projects() {
                   onClick={() => setOpen(isOpen ? null : project.title)}
                   aria-expanded={isOpen}
                   aria-controls={`project-${i}`}
-                  className="group block w-full py-5 text-left sm:py-6"
+                  className="group block w-full py-5 text-left sm:py-7"
                 >
-                  <span className={`${label} mb-3 grid grid-cols-4 gap-x-4`}>
-                    <span className="col-span-3 text-fg sm:col-span-2">{project.subtitle}</span>
-                    <span className="hidden text-muted sm:block">{project.tag}</span>
-                    <span className="text-right text-muted">{isOpen ? "Close" : "Open"}</span>
+                  <span className="grid grid-cols-12 items-baseline gap-x-4">
+                    <span className={`${label} col-span-2 text-muted sm:col-span-1`}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="col-span-8 sm:col-span-5">
+                      <h3 className="inline-block text-[clamp(1.5rem,2.9vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3">
+                        {project.title}
+                      </h3>
+                      <span className={`${label} mt-2 block text-muted sm:hidden`}>{project.subtitle}</span>
+                    </span>
+                    <span className={`${label} hidden text-fg sm:col-span-3 sm:block`}>{project.subtitle}</span>
+                    <span className={`${label} hidden text-muted sm:col-span-2 sm:block`}>{project.tag}</span>
+                    <span className={`${label} col-span-2 text-right text-muted sm:col-span-1`}>
+                      {isOpen ? "Close" : "Open"}
+                    </span>
                   </span>
-                  <h3
-                    className={`${display} text-[clamp(2.1rem,8.2vw,8.5rem)] text-fg transition-transform duration-500 ease-out group-hover:translate-x-3`}
-                  >
-                    {project.title}
-                  </h3>
                 </button>
 
                 <AnimatePresence initial={false}>
@@ -147,7 +153,7 @@ export default function Projects() {
                       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="max-w-2xl pb-10 lg:ml-[25%]">
+                      <div className="max-w-2xl pb-10 sm:ml-[8.6%]">
                         <p className={`${label} mb-3 text-muted sm:hidden`}>{project.tag}</p>
                         <p className="text-lg leading-snug text-fg sm:text-xl">{project.description}</p>
                         <p className={`${label} mt-5 text-muted`}>{project.tech.join(" · ")}</p>

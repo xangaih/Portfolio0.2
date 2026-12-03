@@ -15,17 +15,33 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uDim;
+uniform float uScale;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Sine-free hashes: no visible weave or banding in the grain
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+vec2 hash2(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy) * 2.0 - 1.0;
+}
+// Gradient noise with quintic interpolation: smooth, no grid artefacts
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = dot(hash2(i), f);
+  float b = dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+  float c = dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+  float d = dot(hash2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 0.5 + 0.5;
 }
+const mat2 ROT = mat2(0.8, 0.6, -0.6, 0.8);
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.02 + vec2(13.1, 7.7); a *= 0.5; }
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p = ROT * p * 2.03 + vec2(13.1, 7.7); a *= 0.5; }
   return v;
 }
 
@@ -35,23 +51,32 @@ void main() {
   vec2 p = vec2(uv.x * aspect, uv.y);
   vec2 m = vec2(uMouse.x * aspect, uMouse.y);
 
+  // Soft lens around the cursor
   vec2 d = p - m;
-  p += d * 0.45 * exp(-dot(d, d) * 5.0);
+  float lens = exp(-dot(d, d) * 4.0);
+  p += d * 0.5 * lens;
 
-  float t = uTime * 0.045;
-  vec2 q = vec2(fbm(p * 1.1 + t), fbm(p * 1.1 + vec2(5.2, 1.3) - t));
-  float n = fbm(p * 1.0 + q * 1.9 + vec2(0.0, t));
-  float band = smoothstep(0.38, 0.72, n);
+  float t = uTime * 0.04;
+  vec2 q = vec2(fbm(p * 1.3 + t), fbm(p * 1.3 + vec2(5.2, 1.3) - t));
+  vec2 r = vec2(fbm(p * 1.1 + q * 2.2 + vec2(1.7, 9.2) + t * 0.7), fbm(p * 1.1 + q * 2.2 + vec2(8.3, 2.8) - t * 0.6));
+  float n = fbm(p * 0.9 + r * 2.0);
+  n = smoothstep(0.25, 0.75, n);
 
   vec3 dark = vec3(0.043, 0.039, 0.035);
-  vec3 mid = vec3(0.17, 0.105, 0.065);
-  vec3 light = vec3(0.47, 0.39, 0.30);
-  vec3 col = mix(dark, mid, smoothstep(0.22, 0.55, n));
-  col = mix(col, light, band * band);
+  vec3 mid = vec3(0.19, 0.115, 0.07);
+  vec3 light = vec3(0.52, 0.43, 0.33);
+  vec3 col = mix(dark, mid, smoothstep(0.0, 0.55, n));
+  col = mix(col, light, smoothstep(0.45, 1.0, n) * (0.85 + 0.25 * lens));
+  col = mix(col, vec3(0.30, 0.15, 0.07), 0.35 * smoothstep(0.3, 0.9, length(q - 0.5) * 2.0) * (1.0 - n));
+
+  // Vignette, then fade towards the page colour while scrolling
+  col *= 1.0 - 0.35 * dot(uv - 0.5, uv - 0.5) * 2.0;
   col = mix(dark, col, uDim);
 
-  float grain = hash(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5;
-  col += grain * (0.05 + 0.16 * band * uDim);
+  // Film grain sized in CSS pixels so it looks the same on every screen
+  vec2 g = floor(gl_FragCoord.xy / uScale);
+  float grain = hash(g + floor(uTime * 24.0) * 17.31) - 0.5;
+  col += grain * (0.045 + 0.10 * n * uDim);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -100,29 +125,33 @@ export default function Background() {
     const uTime = gl.getUniformLocation(program, "uTime");
     const uMouse = gl.getUniformLocation(program, "uMouse");
     const uDim = gl.getUniformLocation(program, "uDim");
+    const uScale = gl.getUniformLocation(program, "uScale");
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const target = { x: 0.5, y: 0.5 };
     const mouse = { x: 0.5, y: 0.5 };
     let frame = 0;
+    let scale = 1;
     const start = performance.now();
 
     const resize = () => {
-      // One canvas pixel per CSS pixel keeps the shader cheap and the grain coarse
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      // Render at device resolution (capped) so the gradient stays sharp on retina screens
+      scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * scale);
+      canvas.height = Math.round(window.innerHeight * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
     const draw = () => {
-      mouse.x += (target.x - mouse.x) * 0.06;
-      mouse.y += (target.y - mouse.y) * 0.06;
+      mouse.x += (target.x - mouse.x) * 0.045;
+      mouse.y += (target.y - mouse.y) * 0.045;
       // Bright in the hero, close to black once the visitor scrolls into the text
       const dim = 1 - 0.72 * Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, (performance.now() - start) / 1000);
       gl.uniform2f(uMouse, mouse.x, mouse.y);
       gl.uniform1f(uDim, dim);
+      gl.uniform1f(uScale, scale);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!reduceMotion && !document.hidden) frame = requestAnimationFrame(draw);
       else frame = 0;
