@@ -67,7 +67,7 @@ void main() {
 `;
 
 /**
- * Full-page animated background plus the small dot that trails the cursor.
+ * Full-page animated background plus the ball that replaces the cursor.
  * Falls back to a flat page if WebGL is unavailable; draws a single still
  * frame for visitors who ask for reduced motion.
  */
@@ -75,20 +75,21 @@ export default function Background() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [typing, setTyping] = useState(false); // over a text field: the normal caret takes over
 
-  const animated = useRef(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      // The dot normally rides the eased trail head; without animation it sits on the cursor
-      if (!animated.current) {
-        x.set(e.clientX);
-        y.set(e.clientY);
-      }
+      // The ball is the pointer, so it sticks to the cursor exactly; the trail eases behind it
+      x.set(e.clientX);
+      y.set(e.clientY);
       setVisible(true);
+      document.documentElement.classList.add("ball-cursor");
+      const target = e.target as Element | null;
+      setTyping(!!target?.closest?.("input, textarea, select, [contenteditable]"));
       setHovering(!!(e.target as Element | null)?.closest?.("a, button, [data-cursor]"));
     };
     const onLeave = () => setVisible(false);
@@ -97,6 +98,7 @@ export default function Background() {
     return () => {
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+      document.documentElement.classList.remove("ball-cursor");
     };
   }, [x, y]);
 
@@ -119,7 +121,6 @@ export default function Background() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const unsubscribe = subscribeTrail();
     let frame = 0;
-    animated.current = !reduceMotion;
     let scale = 1;
 
     const resize = () => {
@@ -132,10 +133,6 @@ export default function Background() {
 
     const draw = () => {
       tickTrail();
-      if (trail.mouse.active) {
-        x.set(trail.head.x);
-        y.set(trail.head.y);
-      }
       // Bright in the hero, close to black once the visitor scrolls into the text
       const dim = 1 - 0.72 * Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
       const t = now();
@@ -166,13 +163,12 @@ export default function Background() {
     document.addEventListener("visibilitychange", wake);
     return () => {
       cancelAnimationFrame(frame);
-      animated.current = false;
       unsubscribe();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", wake);
     };
-  }, [x, y]);
+  }, []);
 
   return (
     <>
@@ -183,7 +179,7 @@ export default function Background() {
         className="pointer-events-none fixed left-0 top-0 z-[70] mix-blend-difference"
       >
         <motion.div
-          animate={{ scale: visible ? (hovering ? 2.5 : 1) : 0 }}
+          animate={{ scale: visible && !typing ? (hovering ? 3 : 1) : 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 24 }}
           className="-ml-2 -mt-2 size-4 rounded-full bg-white"
         />

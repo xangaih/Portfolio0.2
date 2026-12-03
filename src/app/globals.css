@@ -60,6 +60,16 @@ body {
   }
 }
 
+/* The ball replaces the system cursor once it is on screen (set in Background.tsx).
+   Text fields keep the normal caret. */
+html.ball-cursor,
+html.ball-cursor * {
+  cursor: none !important;
+}
+html.ball-cursor :is(input, textarea, select, [contenteditable]) {
+  cursor: auto !important;
+}
+
 /* Rough printed-ink edge for display type (filter defined in Hero.tsx) */
 .ink {
   filter: url(#ink);
