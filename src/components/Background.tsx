@@ -2,13 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, trail } from "@/lib/trail";
 
-const VERTEX = `
-attribute vec2 aPos;
-void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
-`;
-
-// Slow, grainy, domain-warped gradient that bulges around the cursor.
+// Slow, grainy smoke. The cursor leaves a bright wake in it that fades out.
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uRes;
@@ -16,28 +12,9 @@ uniform float uTime;
 uniform vec2 uMouse;
 uniform float uDim;
 uniform float uScale;
+${NOISE_GLSL}
+${TRAIL_GLSL}
 
-// Sine-free hashes: no visible weave or banding in the grain
-float hash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-vec2 hash2(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.xx + p3.yz) * p3.zy) * 2.0 - 1.0;
-}
-// Gradient noise with quintic interpolation: smooth, no grid artefacts
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  float a = dot(hash2(i), f);
-  float b = dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
-  float c = dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
-  float d = dot(hash2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
-  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 0.5 + 0.5;
-}
 const mat2 ROT = mat2(0.8, 0.6, -0.6, 0.8);
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
@@ -50,13 +27,20 @@ void main() {
   float aspect = uRes.x / uRes.y;
   vec2 p = vec2(uv.x * aspect, uv.y);
   vec2 m = vec2(uMouse.x * aspect, uMouse.y);
-
-  // Soft lens around the cursor
-  vec2 d = p - m;
-  float lens = exp(-dot(d, d) * 4.0);
-  p += d * 0.5 * lens;
-
   float t = uTime * 0.04;
+
+  // Wake left behind the cursor, with a soft organic edge
+  vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
+  float wake = trailAt(css, 84.0, 3.2);
+  wake *= 0.7 + 0.7 * noise(css * 0.011 + vec2(t * 3.0, -t * 2.0));
+  wake = clamp(wake, 0.0, 1.0);
+
+  // Gentle lens at the cursor; the wake pushes the smoke aside
+  vec2 d = p - m;
+  float lens = exp(-dot(d, d) * 5.0);
+  p += d * 0.3 * lens;
+  p += wake * 0.2;
+
   vec2 q = vec2(fbm(p * 1.3 + t), fbm(p * 1.3 + vec2(5.2, 1.3) - t));
   vec2 r = vec2(fbm(p * 1.1 + q * 2.2 + vec2(1.7, 9.2) + t * 0.7), fbm(p * 1.1 + q * 2.2 + vec2(8.3, 2.8) - t * 0.6));
   float n = fbm(p * 0.9 + r * 2.0);
@@ -66,8 +50,9 @@ void main() {
   vec3 mid = vec3(0.19, 0.115, 0.07);
   vec3 light = vec3(0.52, 0.43, 0.33);
   vec3 col = mix(dark, mid, smoothstep(0.0, 0.55, n));
-  col = mix(col, light, smoothstep(0.45, 1.0, n) * (0.85 + 0.25 * lens));
+  col = mix(col, light, smoothstep(0.45, 1.0, n));
   col = mix(col, vec3(0.30, 0.15, 0.07), 0.35 * smoothstep(0.3, 0.9, length(q - 0.5) * 2.0) * (1.0 - n));
+  col = mix(col, vec3(0.80, 0.69, 0.55), wake * 0.72);
 
   // Vignette, then fade towards the page colour while scrolling
   col *= 1.0 - 0.35 * dot(uv - 0.5, uv - 0.5) * 2.0;
@@ -76,7 +61,7 @@ void main() {
   // Film grain sized in CSS pixels so it looks the same on every screen
   vec2 g = floor(gl_FragCoord.xy / uScale);
   float grain = hash(g + floor(uTime * 24.0) * 17.31) - 0.5;
-  col += grain * (0.045 + 0.10 * n * uDim);
+  col += grain * (0.045 + 0.10 * max(n, wake) * uDim);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -98,60 +83,66 @@ export default function Background() {
   const sy = useSpring(y, { stiffness: 380, damping: 32, mass: 0.6 });
 
   useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      x.set(e.clientX);
+      y.set(e.clientY);
+      setVisible(true);
+      setHovering(!!(e.target as Element | null)?.closest?.("a, button, [data-cursor]"));
+    };
+    const onLeave = () => setVisible(false);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [x, y]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     const gl = canvas?.getContext("webgl", { antialias: false, alpha: false });
     if (!canvas || !gl) return;
-
-    const compile = (type: number, source: string) => {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      return shader;
-    };
-    const program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(program, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    const program = createQuadProgram(gl, FRAGMENT);
+    if (!program) return;
 
     const uRes = gl.getUniformLocation(program, "uRes");
     const uTime = gl.getUniformLocation(program, "uTime");
+    const uNow = gl.getUniformLocation(program, "uNow");
     const uMouse = gl.getUniformLocation(program, "uMouse");
     const uDim = gl.getUniformLocation(program, "uDim");
     const uScale = gl.getUniformLocation(program, "uScale");
+    const uTrail = gl.getUniformLocation(program, "uTrail");
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = { x: 0.5, y: 0.5 };
+    const unsubscribe = subscribeTrail();
     const mouse = { x: 0.5, y: 0.5 };
     let frame = 0;
     let scale = 1;
-    const start = performance.now();
 
     const resize = () => {
-      // Render at device resolution (capped) so the gradient stays sharp on retina screens
-      scale = Math.min(window.devicePixelRatio || 1, 2);
+      // Sharper than CSS resolution on retina screens, capped to stay smooth
+      scale = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(window.innerWidth * scale);
       canvas.height = Math.round(window.innerHeight * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
     const draw = () => {
-      mouse.x += (target.x - mouse.x) * 0.045;
-      mouse.y += (target.y - mouse.y) * 0.045;
+      if (trail.mouse.active) {
+        mouse.x += (trail.mouse.x / window.innerWidth - mouse.x) * 0.045;
+        mouse.y += (1 - trail.mouse.y / window.innerHeight - mouse.y) * 0.045;
+      }
       // Bright in the hero, close to black once the visitor scrolls into the text
       const dim = 1 - 0.72 * Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
+      const t = now();
       gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, (performance.now() - start) / 1000);
+      gl.uniform1f(uTime, t);
+      gl.uniform1f(uNow, t);
       gl.uniform2f(uMouse, mouse.x, mouse.y);
       gl.uniform1f(uDim, dim);
       gl.uniform1f(uScale, scale);
+      gl.uniform3fv(uTrail, trail.data);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!reduceMotion && !document.hidden) frame = requestAnimationFrame(draw);
       else frame = 0;
@@ -159,17 +150,6 @@ export default function Background() {
     const wake = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
-
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      x.set(e.clientX);
-      y.set(e.clientY);
-      setVisible(true);
-      setHovering(!!(e.target as Element | null)?.closest?.("a, button, [data-cursor]"));
-      target.x = e.clientX / window.innerWidth;
-      target.y = 1 - e.clientY / window.innerHeight;
-    };
-    const onLeave = () => setVisible(false);
     const onResize = () => {
       resize();
       wake();
@@ -177,20 +157,17 @@ export default function Background() {
 
     resize();
     wake();
-    window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", wake, { passive: true });
     document.addEventListener("visibilitychange", wake);
-    document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
+      unsubscribe();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", wake);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, [x, y]);
+  }, []);
 
   return (
     <>
