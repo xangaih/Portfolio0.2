@@ -123,36 +123,39 @@ float noise(vec2 p) {
 
 /**
  * GLSL: trailAt(px) is 0..1, strongest on the fresh part of the path.
+ * Needs NOISE_GLSL before it.
  *
- * Every dropped point adds a soft round blob that fades with age, and the
- * blobs are summed, then blended with a round glow under the head. Summing
- * (instead of taking the brightest piece) is what keeps the result seamless:
- * no crease where a bright stretch meets a dimmer, older one.
+ * Every dropped point adds a soft round blob. As a blob ages it both fades and
+ * shrinks, so the trail tapers to a point like a comet tail instead of sitting
+ * behind the cursor as a straight-sided band. The lookup position is bent by
+ * slow noise so the edges are wispy rather than ruler-straight. Blobs are
+ * summed and blended with the glow under the head, which keeps it seamless.
  */
 export const TRAIL_GLSL = `
 uniform vec3 uTrail[${TRAIL_N}];
 uniform float uNow;
 uniform float uPresence;
 float trailAt(vec2 px, float radius, float life) {
-  float inv = 1.0 / (radius * radius);
+  vec2 wob = vec2(noise(px * 0.006 + vec2(uNow * 0.16, 3.1)), noise(px * 0.006 + vec2(7.3, -uNow * 0.16))) - 0.5;
+  px += wob * radius * 1.1;
   float sum = 0.0;
   for (int i = 1; i < ${TRAIL_N}; i++) {
     vec3 pt = uTrail[i];
     if (pt.z < 0.0) continue;
     float s = max(0.0, 1.0 - (uNow - pt.z) / life) * min(1.0, float(${TRAIL_N} - i) / 8.0);
+    float r = radius * (0.3 + 0.7 * s);
     vec2 d = px - pt.xy;
-    sum += s * (2.0 - s) * exp(-dot(d, d) * inv);
+    // The weight keeps a straight, fresh stretch of points reading as one even band
+    sum += s * exp(-dot(d, d) / (r * r)) * ${SPACING}.0 / (r * 1.7725);
   }
-  // Scale so a straight, fresh stretch of points reads as one even band
-  float band = sum * ${SPACING}.0 / (radius * 1.7725);
   float disc = 0.0;
   vec3 head = uTrail[0];
   if (head.z >= 0.0) {
     float sh = max(0.0, 1.0 - (uNow - head.z) / life);
     vec2 dh = px - head.xy;
-    disc = sh * (2.0 - sh) * exp(-dot(dh, dh) * inv);
+    disc = sh * (2.0 - sh) * exp(-dot(dh, dh) / (radius * radius));
   }
-  return (1.0 - (1.0 - disc) * exp(-2.3 * band)) * uPresence;
+  return (1.0 - (1.0 - disc) * exp(-2.3 * sum)) * uPresence;
 }
 `;
 

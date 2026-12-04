@@ -31,8 +31,7 @@ void main() {
 
   // Wake left behind the cursor, with a soft organic edge
   vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
-  float wake = trailAt(css, 58.0, 3.0);
-  wake *= 0.7 + 0.7 * noise(css * 0.011 + vec2(t * 3.0, -t * 2.0));
+  float wake = trailAt(css, 60.0, 1.8);
   wake = clamp(wake, 0.0, 1.0);
 
   // Gentle lens around the dot
