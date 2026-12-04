@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue } from "framer-motion";
-import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, tickTrail, trail } from "@/lib/trail";
+import { createFluid } from "@/lib/fluid";
+import { NOISE_GLSL, createQuadProgram, now, subscribeTrail, tickTrail, trail } from "@/lib/trail";
 
-// Slow, grainy smoke. The cursor leaves a bright wake in it that fades out.
+// Slow, grainy smoke. A fluid simulation (lib/fluid.ts) says how far the cursor
+// has pushed the smoke at each point and how much extra smoke it left there.
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
-uniform vec2 uMouse;
 uniform float uDim;
 uniform float uScale;
+uniform sampler2D uFluid;
+uniform vec2 uCell; // one fluid grid cell, in screen fractions
 ${NOISE_GLSL}
-${TRAIL_GLSL}
 
 const mat2 ROT = mat2(0.8, 0.6, -0.6, 0.8);
 float fbm(vec2 p) {
@@ -25,24 +27,22 @@ float fbm(vec2 p) {
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float aspect = uRes.x / uRes.y;
-  vec2 p = vec2(uv.x * aspect, uv.y);
-  vec2 m = vec2(uMouse.x * aspect, uMouse.y);
   float t = uTime * 0.04;
 
-  // Wake left behind the cursor, with a soft organic edge
-  vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uScale;
-  float wake = trailAt(css, 60.0, 1.8);
-  wake = clamp(wake, 0.0, 1.0);
-
-  // Gentle lens around the dot
-  vec2 d = p - m;
-  float lens = exp(-dot(d, d) * 5.0) * uPresence;
-  p += d * 0.22 * lens;
+  // Look up the smoke where it was before the cursor carried it here
+  vec3 fluid = texture2D(uFluid, uv).xyz;
+  vec2 from = uv - fluid.xy * uCell;
+  vec2 p = vec2(from.x * aspect, from.y);
 
   vec2 q = vec2(fbm(p * 1.3 + t), fbm(p * 1.3 + vec2(5.2, 1.3) - t));
   vec2 r = vec2(fbm(p * 1.1 + q * 2.2 + vec2(1.7, 9.2) + t * 0.7), fbm(p * 1.1 + q * 2.2 + vec2(8.3, 2.8) - t * 0.6));
   float n = fbm(p * 0.9 + r * 2.0);
   n = smoothstep(0.25, 0.75, n);
+
+  // Smoke stirred up by the cursor thickens what is already there
+  float extra = 1.0 - exp(-fluid.z * 1.6);
+  extra *= 0.35 + 0.65 * r.x; // wispy, with the smoke's own texture
+  n = n + (1.0 - n) * extra * 0.7;
 
   vec3 dark = vec3(0.043, 0.039, 0.035);
   vec3 mid = vec3(0.19, 0.115, 0.07);
@@ -50,7 +50,7 @@ void main() {
   vec3 col = mix(dark, mid, smoothstep(0.0, 0.55, n));
   col = mix(col, light, smoothstep(0.45, 1.0, n));
   col = mix(col, vec3(0.30, 0.15, 0.07), 0.35 * smoothstep(0.3, 0.9, length(q - 0.5) * 2.0) * (1.0 - n));
-  col = mix(col, vec3(0.78, 0.67, 0.54), wake * wake * (3.0 - 2.0 * wake) * 0.6);
+  col = mix(col, vec3(0.72, 0.61, 0.48), extra * 0.2);
 
   // Vignette, then fade towards the page colour while scrolling
   col *= 1.0 - 0.35 * dot(uv - 0.5, uv - 0.5) * 2.0;
@@ -59,7 +59,7 @@ void main() {
   // Film grain sized in CSS pixels so it looks the same on every screen
   vec2 g = floor(gl_FragCoord.xy / uScale);
   float grain = hash(g + floor(uTime * 24.0) * 17.31) - 0.5;
-  col += grain * (0.045 + 0.10 * max(n, wake) * uDim);
+  col += grain * (0.045 + 0.10 * n * uDim);
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -103,46 +103,61 @@ export default function Background() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, alpha: false });
-    if (!canvas || !gl) return;
+    if (!canvas) return;
+    const options = { antialias: false, alpha: false };
+    const gl2 = canvas.getContext("webgl2", options) as WebGL2RenderingContext | null;
+    const gl = (gl2 ?? canvas.getContext("webgl", options)) as WebGLRenderingContext | WebGL2RenderingContext | null;
+    if (!gl) return;
     const program = createQuadProgram(gl, FRAGMENT);
     if (!program) return;
-
-    const uRes = gl.getUniformLocation(program, "uRes");
-    const uTime = gl.getUniformLocation(program, "uTime");
-    const uNow = gl.getUniformLocation(program, "uNow");
-    const uMouse = gl.getUniformLocation(program, "uMouse");
-    const uDim = gl.getUniformLocation(program, "uDim");
-    const uScale = gl.getUniformLocation(program, "uScale");
-    const uTrail = gl.getUniformLocation(program, "uTrail");
-    const uPresence = gl.getUniformLocation(program, "uPresence");
+    const loc = (name: string) => gl.getUniformLocation(program, name);
+    const uRes = loc("uRes");
+    const uTime = loc("uTime");
+    const uDim = loc("uDim");
+    const uScale = loc("uScale");
+    const uFluid = loc("uFluid");
+    const uCell = loc("uCell");
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Without WebGL2 float targets, or with reduced motion, the smoke simply is not stirred
+    const fluid = gl2 && !reduceMotion ? createFluid(gl2) : null;
+    const still = gl.createTexture(); // all-zero stand-in for the fluid
+    gl.bindTexture(gl.TEXTURE_2D, still);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+
     const unsubscribe = subscribeTrail();
     let frame = 0;
     let scale = 1;
+    let previous = now();
 
     const resize = () => {
       // Sharper than CSS resolution on retina screens, capped to stay smooth
       scale = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(window.innerWidth * scale);
       canvas.height = Math.round(window.innerHeight * scale);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      fluid?.resize(window.innerWidth, window.innerHeight);
     };
 
     const draw = () => {
       tickTrail();
+      const t = now();
+      const dt = Math.min(Math.max(t - previous, 1 / 240), 1 / 30);
+      previous = t;
+      fluid?.step(dt, trail.mouse.active ? trail.mouse : null, window.innerWidth, window.innerHeight);
+
       // Bright in the hero, close to black once the visitor scrolls into the text
       const dim = 1 - 0.72 * Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
-      const t = now();
+      gl.useProgram(program);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, fluid ? fluid.texture() : still);
+      gl.uniform1i(uFluid, 0);
+      gl.uniform2f(uCell, fluid ? 1 / fluid.size.w : 0, fluid ? 1 / fluid.size.h : 0);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uTime, t);
-      gl.uniform1f(uNow, t);
-      gl.uniform2f(uMouse, trail.head.x / window.innerWidth, 1 - trail.head.y / window.innerHeight);
-      gl.uniform1f(uPresence, trail.presence);
       gl.uniform1f(uDim, dim);
       gl.uniform1f(uScale, scale);
-      gl.uniform3fv(uTrail, trail.data);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!reduceMotion && !document.hidden) frame = requestAnimationFrame(draw);
       else frame = 0;
