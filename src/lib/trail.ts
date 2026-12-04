@@ -3,11 +3,10 @@
  * the smoke wake and the dissolving letters follow the same path.
  *
  * `data` holds TRAIL_N points as (x, y, birthTime) in viewport CSS pixels.
- * Index 0 is the eased head; a negative time marks a gap in the path.
+ * Index 0 is the eased head; a negative time marks an unused slot.
  */
 export const TRAIL_N = 40;
-const SPACING = 22; // px the cursor travels before a new point is dropped
-const STALE = 3; // seconds after which a point no longer shows
+const SPACING = 20; // px between dropped points
 
 export const trail = {
   data: new Float32Array(TRAIL_N * 3).fill(-1),
@@ -23,16 +22,18 @@ const t0 = typeof performance !== "undefined" ? performance.now() : 0;
 /** Seconds since load; the clock both shaders share. */
 export const now = () => (performance.now() - t0) / 1000;
 
-function push(x: number, y: number, t: number) {
+/** Insert a dropped point just behind the head (index 0). */
+function drop(x: number, y: number, t: number) {
   const d = trail.data;
-  d.copyWithin(3, 0, d.length - 3);
-  d[0] = x;
-  d[1] = y;
-  d[2] = t;
+  d.copyWithin(6, 3, d.length - 3);
+  d[3] = x;
+  d[4] = y;
+  d[5] = t;
 }
 
 let entering = true;
 let lastTick = -1;
+const last = { x: 0, y: 0 }; // most recently dropped point
 
 /** Advance the trail one animation frame. Safe to call from several loops. */
 export function tickTrail() {
@@ -44,25 +45,29 @@ export function tickTrail() {
   if (mouse.active) {
     if (entering) {
       entering = false;
-      head.x = mouse.x;
-      head.y = mouse.y;
-      push(0, 0, -1); // gap: do not connect to where the cursor left
-      push(head.x, head.y, t);
-      push(head.x, head.y, t);
+      head.x = last.x = mouse.x;
+      head.y = last.y = mouse.y;
     } else {
       const k = 1 - Math.exp(-dt * 11);
       head.x += (mouse.x - head.x) * k;
       head.y += (mouse.y - head.y) * k;
     }
+    // Leave evenly spaced points behind the head, however far it moved this frame
+    let dx = head.x - last.x;
+    let dy = head.y - last.y;
+    let dist = Math.hypot(dx, dy);
+    for (let n = 0; dist > SPACING && n < TRAIL_N; n++) {
+      last.x += (dx / dist) * SPACING;
+      last.y += (dy / dist) * SPACING;
+      drop(last.x, last.y, t);
+      dx = head.x - last.x;
+      dy = head.y - last.y;
+      dist = Math.hypot(dx, dy);
+    }
     // The head is always fresh, so pausing and moving again never pops
     data[0] = head.x;
     data[1] = head.y;
     data[2] = t;
-    if (Math.hypot(head.x - data[3], head.y - data[4]) > SPACING) {
-      // After a long pause the old point has faded out: start a new stroke from here
-      if (t - data[5] > STALE) data[5] = -1;
-      push(head.x, head.y, t);
-    }
   }
   trail.presence += ((mouse.active ? 1 : 0) - trail.presence) * (1 - Math.exp(-dt * 4));
 }
@@ -116,38 +121,38 @@ float noise(vec2 p) {
 }
 `;
 
-/** GLSL: trailAt(px) is 0..1, strongest on the fresh part of the path. */
+/**
+ * GLSL: trailAt(px) is 0..1, strongest on the fresh part of the path.
+ *
+ * Every dropped point adds a soft round blob that fades with age, and the
+ * blobs are summed, then blended with a round glow under the head. Summing
+ * (instead of taking the brightest piece) is what keeps the result seamless:
+ * no crease where a bright stretch meets a dimmer, older one.
+ */
 export const TRAIL_GLSL = `
 uniform vec3 uTrail[${TRAIL_N}];
 uniform float uNow;
 uniform float uPresence;
 float trailAt(vec2 px, float radius, float life) {
-  float v = 0.0;
-  for (int i = 0; i < ${TRAIL_N - 1}; i++) {
-    vec3 a = uTrail[i];
-    vec3 b = uTrail[i + 1];
-    if (a.z < 0.0 || b.z < 0.0) continue;
-    float ageA = uNow - a.z;
-    float ageB = uNow - b.z;
-    float sa = max(0.0, 1.0 - ageA / life) * min(1.0, float(${TRAIL_N - 1} - i) / 8.0);
-    float sb = max(0.0, 1.0 - ageB / life) * min(1.0, float(${TRAIL_N - 2} - i) / 8.0);
-    if (sa <= 0.0 && sb <= 0.0) continue;
-    vec2 pa = px - a.xy;
-    vec2 ba = b.xy - a.xy;
-    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
-    float d = length(pa - ba * h);
-    float s = mix(sa, sb, h);
-    v = max(v, s * (2.0 - s) * exp(-d * d / (radius * radius)));
+  float inv = 1.0 / (radius * radius);
+  float sum = 0.0;
+  for (int i = 1; i < ${TRAIL_N}; i++) {
+    vec3 pt = uTrail[i];
+    if (pt.z < 0.0) continue;
+    float s = max(0.0, 1.0 - (uNow - pt.z) / life) * min(1.0, float(${TRAIL_N} - i) / 8.0);
+    vec2 d = px - pt.xy;
+    sum += s * (2.0 - s) * exp(-dot(d, d) * inv);
   }
-  // A full round glow under the ball itself, so a resting cursor never shows the
-  // cut-off end of its last segment
+  // Scale so a straight, fresh stretch of points reads as one even band
+  float band = sum * ${SPACING}.0 / (radius * 1.7725);
+  float disc = 0.0;
   vec3 head = uTrail[0];
   if (head.z >= 0.0) {
-    vec2 dh = px - head.xy;
     float sh = max(0.0, 1.0 - (uNow - head.z) / life);
-    v = max(v, sh * (2.0 - sh) * exp(-dot(dh, dh) / (radius * radius)));
+    vec2 dh = px - head.xy;
+    disc = sh * (2.0 - sh) * exp(-dot(dh, dh) * inv);
   }
-  return v * uPresence;
+  return (1.0 - (1.0 - disc) * exp(-2.3 * band)) * uPresence;
 }
 `;
 

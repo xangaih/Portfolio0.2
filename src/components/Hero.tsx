@@ -34,7 +34,7 @@ void main() {
 
   // How strongly this spot is being swept away
   vec2 view = css + uOrigin;
-  float erode = trailAt(view, 72.0, 3.0) * 1.25;
+  float erode = trailAt(view, 60.0, 3.0) * 1.25;
   erode = max(erode, 1.0 - uIntro);
 
   vec2 cell = floor(css / 1.4);
