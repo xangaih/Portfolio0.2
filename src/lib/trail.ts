@@ -137,8 +137,15 @@ float trailAt(vec2 px, float radius, float life) {
     float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
     float d = length(pa - ba * h);
     float s = mix(sa, sb, h);
-    float r = radius * (1.0 + min(mix(ageA, ageB, h), life) * 0.3); // the wake widens as it ages
-    v = max(v, s * (2.0 - s) * exp(-d * d / (r * r)));
+    v = max(v, s * (2.0 - s) * exp(-d * d / (radius * radius)));
+  }
+  // A full round glow under the ball itself, so a resting cursor never shows the
+  // cut-off end of its last segment
+  vec3 head = uTrail[0];
+  if (head.z >= 0.0) {
+    vec2 dh = px - head.xy;
+    float sh = max(0.0, 1.0 - (uNow - head.z) / life);
+    v = max(v, sh * (2.0 - sh) * exp(-dot(dh, dh) / (radius * radius)));
   }
   return v * uPresence;
 }
