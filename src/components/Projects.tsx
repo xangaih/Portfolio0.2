@@ -34,6 +34,8 @@ const projects: Project[] = [
       "The tool reviewers use to score robot recordings and send feedback to the people collecting them. Describe what went wrong and it finds the right feedback card and the guideline behind it, by meaning rather than keywords, and an assistant answers what-if questions from the guidelines. Reviewers edit their own version of the cards, and changes reach everyone through proposals that need approval.",
     tech: [
       "RAG",
+      "LangChain",
+      "LangGraph",
       "Semantic Search",
       "Embeddings",
       "pgvector",
