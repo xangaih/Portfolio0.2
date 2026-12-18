@@ -74,6 +74,7 @@ const projects: Project[] = [
         href: "https://devpost.com/software/fingerspell-e9y3ag",
       },
     ],
+    video: { src: "/work/fingerspell.mp4", poster: "/work/fingerspell.jpg" },
   },
   {
     title: "Concierge",
