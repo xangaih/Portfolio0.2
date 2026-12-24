@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import RobotArm from "@/components/RobotArm";
 import { container, display, label } from "@/components/ui";
 import { NOISE_GLSL, TRAIL_GLSL, createQuadProgram, now, subscribeTrail, tickTrail, trail } from "@/lib/trail";
 
@@ -178,11 +179,12 @@ export default function Hero() {
         </filter>
       </svg>
 
+      <RobotArm />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
 
       <h1
         aria-label="Khangai Enkhbat"
-        className={`${display} flex select-none flex-col text-[18.6vw] lg:flex-row lg:justify-between lg:gap-[0.34em] lg:text-[10.1vw] ${
+        className={`${display} flex select-none flex-col text-[18.6vw] lg:flex-row lg:justify-between lg:gap-[0.34em] lg:text-[calc((100vw-60px)/9.7)] ${
           fallback ? "ink text-fg" : "text-transparent"
         }`}
       >

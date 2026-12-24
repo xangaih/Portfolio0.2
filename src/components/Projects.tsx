@@ -6,6 +6,8 @@ import {
   motion,
   useMotionValue,
   useSpring,
+  useTransform,
+  useVelocity,
 } from "framer-motion";
 import {
   Reveal,
@@ -200,6 +202,7 @@ const projects: Project[] = [
 ];
 
 const PREVIEW_WIDTH = 340;
+const PREVIEW_HEIGHT = 200; // of the tallest card, roughly
 // Top padding that puts an 11px label on the first baseline of the row title
 const nudge = "pt-[calc(var(--title)*0.86-10.5px)]";
 
@@ -213,11 +216,17 @@ export default function Projects() {
   const sx = useSpring(x, { stiffness: 260, damping: 28, mass: 0.5 });
   const sy = useSpring(y, { stiffness: 260, damping: 28, mass: 0.5 });
 
+  // The card swings in the direction it is pulled
+  const speed = useSpring(useVelocity(sx), { stiffness: 180, damping: 22 });
+  const rotateY = useTransform(speed, [-1600, 1600], [-28, 28]);
+  const rotate = useTransform(speed, [-1600, 1600], [-5, 5]);
+
   const track = (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const flip = e.clientX + PREVIEW_WIDTH + 48 > window.innerWidth;
     x.set(flip ? e.clientX - PREVIEW_WIDTH - 24 : e.clientX + 24);
-    y.set(e.clientY + 24);
+    const low = e.clientY + PREVIEW_HEIGHT + 32 > window.innerHeight;
+    y.set(low ? e.clientY - PREVIEW_HEIGHT - 24 : e.clientY + 24);
   };
 
   const preview = hovered && hovered.title !== open ? hovered : null;
@@ -348,7 +357,14 @@ export default function Projects() {
 
       <motion.div
         aria-hidden="true"
-        style={{ x: sx, y: sy, width: PREVIEW_WIDTH }}
+        style={{
+          x: sx,
+          y: sy,
+          rotateY,
+          rotate,
+          width: PREVIEW_WIDTH,
+          transformPerspective: 900,
+        }}
         className="pointer-events-none fixed left-0 top-0 z-30"
       >
         <AnimatePresence>
@@ -359,10 +375,24 @@ export default function Projects() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 top-0 w-full bg-fg/95 p-5 text-ink"
+              className={`absolute left-0 top-0 w-full bg-fg/95 text-ink ${preview.video ? "p-1.5" : "p-5"}`}
             >
-              <p className={`${label} mb-2 text-ink/60`}>{preview.tag}</p>
-              <p className="text-sm leading-snug">{preview.description}</p>
+              {preview.video ? (
+                <video
+                  src={preview.video.src}
+                  poster={preview.video.poster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="aspect-video w-full opacity-95"
+                />
+              ) : (
+                <>
+                  <p className={`${label} mb-2 text-ink/60`}>{preview.tag}</p>
+                  <p className="text-sm leading-snug">{preview.description}</p>
+                </>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
