@@ -113,6 +113,7 @@ const projects: Project[] = [
       "React",
       "Vite",
     ],
+    video: { src: "/work/receipts.mp4", poster: "/work/receipts.jpg" },
     links: [
       { label: "GitHub", href: "https://github.com/xangaih/Reciepts.git" },
       {
@@ -317,7 +318,8 @@ export default function Projects() {
                             playsInline
                             preload="metadata"
                             aria-label={`${project.title} demo film`}
-                            className="mb-6 aspect-video w-full border border-line bg-card"
+                            // Not quite opaque: Chrome can otherwise black out the page around a film over the canvas
+                            className="mb-6 aspect-video w-full border border-line bg-card opacity-[0.999]"
                           />
                         )}
                         <p className={`${label} mb-3 text-muted sm:hidden`}>

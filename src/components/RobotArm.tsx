@@ -32,7 +32,7 @@ export default function RobotArm() {
       if ((e.target as Element).closest("a, button")) return;
       if (e.pointerType !== "mouse") robot?.tap(...local(e));
       else if (e.button === 0) {
-        e.preventDefault(); // dragging a block should not select text
+        e.preventDefault(); // dragging a thing should not select text
         robot?.point(...local(e));
         robot?.press(true);
       }
@@ -84,7 +84,7 @@ export default function RobotArm() {
       <div ref={hostRef} className="absolute inset-0" />
       {playable && (
         <p className={`${label} absolute inset-x-0 bottom-4 text-center text-fg`}>
-          <span className="pointer-coarse:hidden">(Hold to grab a block)</span>
+          <span className="pointer-coarse:hidden">(Hold to grab something)</span>
           <span className="hidden pointer-coarse:inline">(Tap to move the arm)</span>
         </p>
       )}
