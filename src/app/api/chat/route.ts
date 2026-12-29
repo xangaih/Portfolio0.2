@@ -123,13 +123,17 @@ async function answer(
   send: (event: AgentEvent) => void,
   signal: AbortSignal,
 ) {
+  const today = new Date().toLocaleDateString("en-US", { dateStyle: "long", timeZone: "America/Los_Angeles" });
   for (let step = 0; step <= MAX_STEPS; step++) {
     const stream = client.messages.stream(
       {
         model: "claude-opus-5",
         max_tokens: 4096,
         output_config: { effort: "low" },
-        system: [{ type: "text", text: AGENT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        system: [
+          { type: "text", text: AGENT_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+          { type: "text", text: `Today is ${today}.` },
+        ],
         tools: TOOLS,
         // The last round has to end in words
         tool_choice: { type: step === MAX_STEPS ? "none" : "auto" },
