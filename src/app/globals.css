@@ -12,6 +12,7 @@
   --color-dim: #8a8279;
   --color-accent: #e3a35f;
   --color-accent-ink: #0b0a09; /* text on accent */
+  --color-live: #7fa6ff; /* the assistant, when it is at work */
 }
 
 @theme inline {
