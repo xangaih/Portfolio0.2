@@ -16,7 +16,7 @@ import {
   label,
   textLink,
 } from "@/components/ui";
-import { SHOW_EVENT } from "@/lib/navigate";
+import { SHOW_EVENT, glideTo } from "@/lib/navigate";
 import { projects, type Project } from "@/lib/projects";
 
 const PREVIEW_WIDTH = 340;
@@ -30,21 +30,16 @@ export default function Projects() {
 
   // Links elsewhere on the page (the assistant's answers) can open a project
   useEffect(() => {
-    let timer = 0;
     const show = (e: Event) => {
       const { id } = (e as CustomEvent<{ id: string }>).detail;
       const project = projects.find((p) => p.id === id);
-      if (!project) return;
+      const row = document.getElementById(id);
+      if (!project || !row) return;
       setOpen(project.title);
-      clearTimeout(timer);
-      // Once the rows have finished opening and closing, so the target holds still
-      timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 430);
+      glideTo(row);
     };
     window.addEventListener(SHOW_EVENT, show);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener(SHOW_EVENT, show);
-    };
+    return () => window.removeEventListener(SHOW_EVENT, show);
   }, []);
 
   // Preview card that trails the cursor (mouse only)
