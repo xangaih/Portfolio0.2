@@ -30,6 +30,7 @@ export default function RobotArm() {
     const onMove = (e: PointerEvent) => e.pointerType === "mouse" && robot?.point(...local(e));
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element).closest("a, button")) return;
+      if (robot?.poke(...local(e), e.pointerType === "mouse" ? 11 : 24)) return void e.preventDefault();
       if (e.pointerType !== "mouse") robot?.tap(...local(e));
       else if (e.button === 0) {
         e.preventDefault(); // dragging a thing should not select text
@@ -47,9 +48,10 @@ export default function RobotArm() {
     });
 
     import("@/lib/robot")
-      .then(({ createRobot }) => {
-        if (cancelled) return;
-        robot = createRobot(host, { still });
+      .then(({ createRobot }) => createRobot(host, { still }))
+      .then((made) => {
+        if (cancelled) return made.dispose();
+        robot = made;
         setPlayable(!still);
         observer.observe(section);
         run();
