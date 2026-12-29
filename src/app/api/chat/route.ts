@@ -55,7 +55,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: "show_on_page",
     description:
-      "Scroll the visitor's page to a section, or open a project in the Work section, next to this chat.",
+      "Scroll the visitor's page to a section, or open a project in the Work section.",
     input_schema: {
       type: "object",
       properties: { target: { type: "string", enum: [...SECTIONS, ...projects.map((p) => p.id)] } },
@@ -95,7 +95,7 @@ async function runTool(
     const name = titleOf(target) ?? target[0].toUpperCase() + target.slice(1);
     send({ type: "step", id: call.id, label: `Opened ${name}`, done: true });
     send({ type: "show", target });
-    return result(`The page now shows ${name}. The visitor can see it beside this chat.`);
+    return result(`The page now shows ${name}. The visitor can see it now. Call it 'on the page'; where it sits next to the chat depends on their screen.`);
   }
 
   if (call.name === "read_repo" && typeof input.project === "string" && repoOf(input.project)) {
